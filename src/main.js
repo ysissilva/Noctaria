@@ -2709,7 +2709,7 @@ class NoctariaGame {
     if (this.textRevealInterval) clearInterval(this.textRevealInterval);
     const fullText = node.text;
     let charIndex = 0;
-    textEl.innerText = '';
+    textEl.textContent = '';
 
     const showOptions = () => {
       if (cursorEl) cursorEl.style.display = 'block';
@@ -2756,14 +2756,14 @@ class NoctariaGame {
     };
 
     if (this.state.settings.textSpeed === 'instant') {
-      textEl.innerText = fullText;
+      textEl.textContent = fullText;
       showOptions();
     } else {
       const speedDelay = this.state.settings.textSpeed === 'fast' ? 8 : 16;
       this.textRevealInterval = setInterval(() => {
         if (charIndex < fullText.length) {
-          textEl.innerText += fullText[charIndex];
           charIndex++;
+          textEl.textContent = fullText.slice(0, charIndex);
         } else {
           clearInterval(this.textRevealInterval);
           showOptions();
@@ -2774,7 +2774,7 @@ class NoctariaGame {
         if (e.target.closest('button')) return;
         if (charIndex < fullText.length) {
           clearInterval(this.textRevealInterval);
-          textEl.innerText = fullText;
+          textEl.textContent = fullText;
           showOptions();
         }
       };
