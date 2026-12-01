@@ -3419,6 +3419,7 @@ export class Corridor3DScene {
 
     // Controle da Câmera com Mouse (arrastar ou Pointer Lock)
     this.onMouseDown = (e) => {
+      if (e.target !== this.renderer?.domElement) return;
       if (e.button === 0 || e.button === 2) {
         this.cameraAngles.isMouseDown = true;
         this.lastMouseX = e.clientX;

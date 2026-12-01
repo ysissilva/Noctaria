@@ -3283,16 +3283,12 @@ body, html {
    ========================================================================== */
 
 body {
-  cursor: none;
+  cursor: default;
 }
 
 #custom-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
+  display: none !important;
   pointer-events: none;
-  z-index: 99999;
-  transform: translate(-50%, -50%);
 }
 
 #custom-cursor .cursor-ring {
