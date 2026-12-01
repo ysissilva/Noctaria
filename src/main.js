@@ -3,6 +3,7 @@ import { DIALOGUES } from './data/dialogues.js';
 import { SCENE_BACKGROUNDS } from './data/sceneAssets.js';
 import { PUZZLES } from './data/puzzles.js';
 import { World3DManager } from './systems/World3DManager.js';
+import { audioSystem } from './audioSystem.js';
 
 class NoctariaGame {
   constructor() {
@@ -27,6 +28,15 @@ class NoctariaGame {
     this.activeParticleAnimation = null;
 
     this.loadState();
+    this.setupGlobalAudioEvents();
+  }
+
+  setupGlobalAudioEvents() {
+    if (this._globalAudioBound) return;
+    this._globalAudioBound = true;
+    const unlock = () => audioSystem.unlockOnGesture();
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
   }
 
   // --- SAVE & LOAD SYSTEM ---
@@ -365,6 +375,7 @@ class NoctariaGame {
   // --- MENU PRINCIPAL ---
   renderMainMenu() {
     this.closeModal();
+    audioSystem.playMusic('menu');
     const hasSavedGame = localStorage.getItem('noctaria_save') !== null;
 
     this.root.innerHTML = `
@@ -432,6 +443,7 @@ class NoctariaGame {
 
   // --- CENA JOGÁVEL E VIEWPORT ---
   renderGameWorld() {
+    audioSystem.playMusic('exploration');
     const sceneId = this.state.currentScene || 'courtyard';
     const bgGenerator = SCENE_BACKGROUNDS[sceneId] || SCENE_BACKGROUNDS.courtyard;
     const bgUrl = bgGenerator();
@@ -3287,8 +3299,16 @@ class NoctariaGame {
         const speedEl = modalBackdrop.querySelector('#speed-select');
         const screenEl = modalBackdrop.querySelector('#screen-mode-select');
 
-        if (musicEl) this.state.settings.musicVolume = parseInt(musicEl.value, 10);
-        if (sfxEl) this.state.settings.sfxVolume = parseInt(sfxEl.value, 10);
+        if (musicEl) {
+          this.state.settings.musicVolume = parseInt(musicEl.value, 10);
+          audioSystem.volumes.music = this.state.settings.musicVolume / 100;
+        }
+        if (sfxEl) {
+          this.state.settings.sfxVolume = parseInt(sfxEl.value, 10);
+          audioSystem.volumes.sfx = this.state.settings.sfxVolume / 100;
+        }
+        audioSystem.applyVolumes();
+        audioSystem.savePreferences();
         if (speedEl) this.state.settings.textSpeed = speedEl.value;
 
         const selectedScreenMode = screenEl ? screenEl.value : 'windowed';
