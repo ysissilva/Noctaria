@@ -3236,13 +3236,15 @@ export class Corridor3DScene {
     );
   }
 
-  // Personaliza o corpo do personagem para deixá-lo completamente roxo elegante conforme solicitado
+  // Personaliza Elias Crowe com visual gótico vitoriano (sobretudo obsidiana, broche prata/roxo, rosto e cabelo)
   customizeEliasCrowe(model, gltf) {
     let surfaceMesh = null;
     let jointsMesh = null;
+    let hipsBone = null;
 
     model.traverse((child) => {
       if (child.isBone) {
+        if (child.name === 'mixamorig:Hips') hipsBone = child;
         if (child.name === 'mixamorig:Head') this.bones.head = child;
         if (child.name === 'mixamorig:Spine2') this.bones.spine2 = child;
         if (child.name === 'mixamorig:Neck') this.bones.neck = child;
@@ -3258,24 +3260,26 @@ export class Corridor3DScene {
       }
     });
 
-    // Tom roxo etéreo gótico uniforme
-    const purpleMat = new THREE.MeshStandardMaterial({
-      color: 0x7b3fad,
-      roughness: 0.45,
-      metalness: 0.25
+    // Tecido gótico fosco azul-obsidiana para o uniforme/sobretudo base
+    const coatClothMat = new THREE.MeshStandardMaterial({
+      color: 0x10172b,
+      roughness: 0.84,
+      metalness: 0.08,
+      emissive: 0x0b0818,
+      emissiveIntensity: 0.35
     });
 
-    const purpleJointsMat = new THREE.MeshStandardMaterial({
-      color: 0x5e298e,
-      roughness: 0.5,
-      metalness: 0.2
+    const underSuitMat = new THREE.MeshStandardMaterial({
+      color: 0x1c2338,
+      roughness: 0.86,
+      metalness: 0.1
     });
 
     if (surfaceMesh) {
       if (surfaceMesh.geometry && surfaceMesh.geometry.attributes.color) {
         surfaceMesh.geometry.deleteAttribute('color');
       }
-      surfaceMesh.material = purpleMat;
+      surfaceMesh.material = coatClothMat;
       surfaceMesh.material.vertexColors = false;
       surfaceMesh.material.needsUpdate = true;
     }
@@ -3284,9 +3288,104 @@ export class Corridor3DScene {
       if (jointsMesh.geometry && jointsMesh.geometry.attributes.color) {
         jointsMesh.geometry.deleteAttribute('color');
       }
-      jointsMesh.material = purpleJointsMat;
+      jointsMesh.material = underSuitMat;
       jointsMesh.material.vertexColors = false;
       jointsMesh.material.needsUpdate = true;
+    }
+
+    // 1. Rosto pálido, olhos e cabelo escuro estilizado anexados ao osso da cabeça
+    if (this.bones.head) {
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6d2c5, roughness: 0.68, metalness: 0.02 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x10111a, roughness: 0.78, metalness: 0.05 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x141624, roughness: 0.25, metalness: 0.1 });
+      const pupilGlowMat = new THREE.MeshBasicMaterial({ color: 0x7c68b8 });
+
+      const faceGroup = new THREE.Group();
+      // Máscara facial suave
+      const faceMesh = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 16), skinMat);
+      faceMesh.scale.set(0.92, 1.08, 0.96);
+      faceMesh.position.set(0, 0.085, 0.014);
+      faceGroup.add(faceMesh);
+
+      // Olhos e sobrancelhas
+      [-0.036, 0.036].forEach((xOff) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 10), eyeMat);
+        eye.position.set(xOff, 0.098, 0.102);
+        faceGroup.add(eye);
+
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 8), pupilGlowMat);
+        iris.position.set(xOff, 0.098, 0.111);
+        faceGroup.add(iris);
+
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.007, 0.01), hairMat);
+        brow.position.set(xOff, 0.118, 0.103);
+        brow.rotation.z = xOff < 0 ? 0.12 : -0.12;
+        faceGroup.add(brow);
+      });
+
+      // Cabelo escuro em camadas (topo, nuca e franja lateral)
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.118, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hairCap.position.set(0, 0.098, -0.006);
+      hairCap.rotation.x = -0.22;
+      faceGroup.add(hairCap);
+
+      const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.11), hairMat);
+      hairBack.position.set(0, 0.06, -0.065);
+      faceGroup.add(hairBack);
+
+      const bangLeft = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.095, 6), hairMat);
+      bangLeft.position.set(-0.042, 0.145, 0.085);
+      bangLeft.rotation.set(0.45, 0, 0.35);
+      faceGroup.add(bangLeft);
+
+      const bangRight = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.105, 6), hairMat);
+      bangRight.position.set(0.035, 0.148, 0.088);
+      bangRight.rotation.set(0.42, 0, -0.28);
+      faceGroup.add(bangRight);
+
+      this.bones.head.add(faceGroup);
+    }
+
+    // 2. Gola alta do sobretudo, lapelas e broche de prata/roxo no torso
+    if (this.bones.spine2) {
+      const silverMat = new THREE.MeshStandardMaterial({ color: 0xc8cddb, roughness: 0.32, metalness: 0.78 });
+      const arcaneGemMat = new THREE.MeshStandardMaterial({
+        color: 0xa58ae8,
+        emissive: 0x7650b8,
+        emissiveIntensity: 1.4,
+        roughness: 0.2
+      });
+
+      // Gola alta envolvente
+      const collarGeo = new THREE.CylinderGeometry(0.115, 0.128, 0.095, 16, 1, true, Math.PI * 0.18, Math.PI * 1.64);
+      const collar = new THREE.Mesh(collarGeo, coatClothMat);
+      collar.material.side = THREE.DoubleSide;
+      collar.position.set(0, 0.145, -0.005);
+      collar.rotation.y = Math.PI;
+      this.bones.spine2.add(collar);
+
+      // Lapela frontal e botão/broche dos Crowe
+      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.22, 0.04), coatClothMat);
+      lapel.position.set(0, 0.03, 0.108);
+      this.bones.spine2.add(lapel);
+
+      const broochRing = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 8, 16), silverMat);
+      broochRing.position.set(0.055, 0.075, 0.132);
+      this.bones.spine2.add(broochRing);
+
+      const broochGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.015, 0), arcaneGemMat);
+      broochGem.position.set(0.055, 0.075, 0.134);
+      this.bones.spine2.add(broochGem);
+    }
+
+    // 3. Barra/cauda do sobretudo longo acompanhando o quadril
+    if (hipsBone) {
+      const coatSkirtGeo = new THREE.CylinderGeometry(0.155, 0.235, 0.44, 18, 1, true, Math.PI * 0.16, Math.PI * 1.68);
+      const coatSkirt = new THREE.Mesh(coatSkirtGeo, coatClothMat);
+      coatSkirt.material.side = THREE.DoubleSide;
+      coatSkirt.position.set(0, -0.18, -0.015);
+      coatSkirt.rotation.y = Math.PI;
+      hipsBone.add(coatSkirt);
     }
   }
 
