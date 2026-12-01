@@ -2873,6 +2873,19 @@ body, html {
   transform: scale(0.97);
 }
 
+.gothic-dialog-shell {
+  width: min(560px, 92vw);
+}
+
+.gothic-dialog-message {
+  font-family: var(--font-text);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--color-lunar-white);
+  text-align: center;
+  padding: 6px 10px 4px;
+}
+
 @media (max-width: 600px) {
   .settings-modal-shell {
     padding: 22px 20px 24px;

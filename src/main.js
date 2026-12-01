@@ -420,9 +420,13 @@ class NoctariaGame {
 
     document.getElementById('btn-start-game').onclick = () => {
       if (hasSavedGame) {
-        if (confirm('Existe uma jornada gravada neste navegador. Deseja reiniciar a história e sobrepor seu progresso?')) {
-          this.resetGame();
-        }
+        this.openConfirmDialog(
+          'REINICIAR JORNADA',
+          'Existe uma jornada gravada neste navegador. Deseja reiniciar a história e sobrepor seu progresso?',
+          () => this.resetGame(),
+          'Confirmar',
+          'Cancelar'
+        );
       } else {
         this.resetGame();
       }
@@ -1794,13 +1798,13 @@ class NoctariaGame {
     };
 
     document.getElementById('btn-manuscript-hint').onclick = () => {
-      alert(PUZZLES.manuscript.hint);
+      this.openNoticeOverlay('DICA ARCANISTA', PUZZLES.manuscript.hint);
     };
 
     document.getElementById('btn-manuscript-confirm').onclick = () => {
       // Correct order is frag_a (0), frag_b (1), frag_c (2)
       if (this.tempState.manuscriptOrder.length !== 3) {
-        alert('Selecione todos os 3 fragmentos para compor o verso!');
+        this.openNoticeOverlay('FRAGMENTOS INCOMPLETOS', 'Selecione todos os 3 fragmentos para compor o verso!');
         return;
       }
       if (this.tempState.manuscriptOrder[0] === 'frag_a' &&
@@ -1819,7 +1823,7 @@ class NoctariaGame {
           () => this.completeCurrentPhase()
         );
       } else {
-        alert('A sequência rúnica emitiu fumaça negra... Os versos não se encaixam harmoniosamente. Tente novamente!');
+        this.openNoticeOverlay('SEQUÊNCIA INCORRETA', 'A sequência rúnica emitiu fumaça negra... Os versos não se encaixam harmoniosamente. Tente novamente!');
         document.getElementById('btn-manuscript-reset').click();
       }
     };
@@ -1921,12 +1925,15 @@ class NoctariaGame {
     };
 
     document.getElementById('btn-alchemy-hint').onclick = () => {
-      alert('Instruções do Manuscrito: "Primeiro a base líquida (Orvalho Lunar), depois a âncora de memórias (Raiz de Mandrágora), inflame o tempo (Cinza de Fênix) e estabilize com o Éter Rúnico!"');
+      this.openNoticeOverlay(
+        'INSTRUÇÕES DO MANUSCRITO',
+        '“Primeiro a base líquida (Orvalho Lunar), depois a âncora de memórias (Raiz de Mandrágora), inflame o tempo (Cinza de Fênix) e estabilize com o Éter Rúnico!”'
+      );
     };
 
     document.getElementById('btn-alchemy-brew').onclick = () => {
       if (this.tempState.cauldronIngredients.length !== 4) {
-        alert('Adicione todos os 4 ingredientes antes de concluir a infusão!');
+        this.openNoticeOverlay('INFUSÃO INCOMPLETA', 'Adicione todos os 4 ingredientes antes de concluir a infusão!');
         return;
       }
 
@@ -1956,7 +1963,7 @@ class NoctariaGame {
         this.closeModal();
         this.openPotionConsumptionChoice();
       } else {
-        alert('O alambique ferveu em tom turvo... A ordem dos ingredientes não corresponde ao manuscrito de Seraphine. Reorganize seguindo as instruções!');
+        this.openNoticeOverlay('MISTURA INSTÁVEL', 'O alambique ferveu em tom turvo... A ordem dos ingredientes não corresponde ao manuscrito de Seraphine. Reorganize seguindo as instruções!');
         document.getElementById('btn-alchemy-reset').click();
       }
     };
@@ -2147,7 +2154,7 @@ class NoctariaGame {
 
     document.getElementById('btn-portrait-confirm').onclick = () => {
       if (this.tempState.portraitsSelected.length !== 3) {
-        alert('Selecione todos os três retratos em ordem cronológica!');
+        this.openNoticeOverlay('ALINHAMENTO INCOMPLETO', 'Selecione todos os três retratos em ordem cronológica!');
         return;
       }
       if (this.tempState.portraitsSelected[0] === '1842' &&
@@ -2179,7 +2186,7 @@ class NoctariaGame {
           () => this.completeCurrentPhase()
         );
       } else {
-        alert('Os retratos vibraram em vermelho... A ordem histórica está incorreta! Lembre-se de organizar do ano mais antigo para o mais recente.');
+        this.openNoticeOverlay('CRONOLOGIA INCORRETA', 'Os retratos vibraram em vermelho... A ordem histórica está incorreta! Lembre-se de organizar do ano mais antigo para o mais recente.');
         document.getElementById('btn-portrait-reset').click();
       }
     };
@@ -2349,7 +2356,7 @@ class NoctariaGame {
         this.closeModal();
         this.openFinalChoicesModal();
       } else {
-        alert('As badaladas ressoaram em dissonância estridente... A sequência harmônica descrita nas pistas deve ser exatamente: 1 (início), 3 (véus), 7 (chaves) e 13 (a porta). Tente novamente!');
+        this.openNoticeOverlay('DISSONÂNCIA CÓSMICA', 'As badaladas ressoaram em dissonância estridente... A sequência harmônica descrita nas pistas deve ser exatamente: 1 (início), 3 (véus), 7 (chaves) e 13 (a porta). Tente novamente!');
         document.getElementById('btn-chimes-reset').click();
       }
     };
@@ -3160,6 +3167,131 @@ class NoctariaGame {
         }
       }, 200);
     }
+  }
+
+  openConfirmDialog(title, message, onConfirm, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar') {
+    this.closeModal(true);
+    document.querySelectorAll('#active-modal').forEach((el) => el.remove());
+
+    const modalBackdrop = document.createElement('div');
+    modalBackdrop.className = 'modal-backdrop';
+    modalBackdrop.id = 'active-modal';
+    modalBackdrop.innerHTML = `
+      <div class="settings-modal-shell gothic-dialog-shell" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+        <div class="settings-rose settings-rose-tl" aria-hidden="true">${this.getGothicRoseSvg()}</div>
+        <div class="settings-rose settings-rose-br" aria-hidden="true">${this.getGothicRoseSvg()}</div>
+
+        <button type="button" class="settings-close-x" id="confirm-close-x" aria-label="Fechar" title="Fechar">✕</button>
+
+        <div class="settings-modal-header">
+          <span class="settings-title-star" aria-hidden="true">✦</span>
+          <h2 class="settings-modal-title" id="confirm-dialog-title">${title}</h2>
+        </div>
+
+        <div class="gothic-dialog-message">${message}</div>
+
+        <div class="settings-bottom-divider" aria-hidden="true">
+          <span class="settings-divider-line"></span>
+          <span class="settings-divider-star">✦</span>
+          <span class="settings-divider-line"></span>
+        </div>
+
+        <div class="settings-modal-actions">
+          <button type="button" class="settings-btn settings-btn-cancel" id="confirm-cancel-btn">${cancelLabel}</button>
+          <button type="button" class="settings-btn settings-btn-confirm" id="confirm-ok-btn">${confirmLabel}</button>
+        </div>
+      </div>
+    `;
+
+    this.root.appendChild(modalBackdrop);
+    this.activeModal = modalBackdrop;
+
+    const closeDialog = () => {
+      if (this._modalEscHandler) {
+        document.removeEventListener('keydown', this._modalEscHandler);
+        this._modalEscHandler = null;
+      }
+      this.activeModal = null;
+      if (modalBackdrop && modalBackdrop.parentNode) modalBackdrop.remove();
+    };
+
+    modalBackdrop.querySelector('#confirm-close-x').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDialog();
+    });
+    modalBackdrop.querySelector('#confirm-cancel-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDialog();
+    });
+    modalBackdrop.querySelector('#confirm-ok-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDialog();
+      if (typeof onConfirm === 'function') onConfirm();
+    });
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeDialog();
+    });
+    this._modalEscHandler = (e) => {
+      if (e.key === 'Escape') closeDialog();
+    };
+    document.addEventListener('keydown', this._modalEscHandler);
+  }
+
+  openNoticeOverlay(title, message, onClose = null) {
+    document.querySelectorAll('.gothic-notice-backdrop').forEach((el) => el.remove());
+
+    const noticeBackdrop = document.createElement('div');
+    noticeBackdrop.className = 'modal-backdrop gothic-notice-backdrop';
+    noticeBackdrop.style.zIndex = '10050';
+    noticeBackdrop.innerHTML = `
+      <div class="settings-modal-shell gothic-dialog-shell" role="alertdialog" aria-modal="true" aria-labelledby="notice-dialog-title">
+        <div class="settings-rose settings-rose-tl" aria-hidden="true">${this.getGothicRoseSvg()}</div>
+        <div class="settings-rose settings-rose-br" aria-hidden="true">${this.getGothicRoseSvg()}</div>
+
+        <button type="button" class="settings-close-x" id="notice-close-x" aria-label="Fechar" title="Fechar">✕</button>
+
+        <div class="settings-modal-header">
+          <span class="settings-title-star" aria-hidden="true">✦</span>
+          <h2 class="settings-modal-title" id="notice-dialog-title">${title}</h2>
+        </div>
+
+        <div class="gothic-dialog-message">${message}</div>
+
+        <div class="settings-bottom-divider" aria-hidden="true">
+          <span class="settings-divider-line"></span>
+          <span class="settings-divider-star">✦</span>
+          <span class="settings-divider-line"></span>
+        </div>
+
+        <div class="settings-modal-actions">
+          <button type="button" class="settings-btn settings-btn-confirm" id="notice-ok-btn">Entendido</button>
+        </div>
+      </div>
+    `;
+
+    this.root.appendChild(noticeBackdrop);
+
+    const closeNotice = () => {
+      if (noticeBackdrop && noticeBackdrop.parentNode) noticeBackdrop.remove();
+      if (typeof onClose === 'function') onClose();
+    };
+
+    noticeBackdrop.querySelector('#notice-close-x').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeNotice();
+    });
+    noticeBackdrop.querySelector('#notice-ok-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeNotice();
+    });
+    noticeBackdrop.addEventListener('click', (e) => {
+      if (e.target === noticeBackdrop) closeNotice();
+    });
   }
 
   openJournalModal() {
