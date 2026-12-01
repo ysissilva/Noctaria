@@ -4,6 +4,7 @@ import { SCENE_BACKGROUNDS } from './data/sceneAssets.js';
 import { PUZZLES } from './data/puzzles.js';
 import { World3DManager } from './systems/World3DManager.js';
 import { audioSystem } from './audioSystem.js';
+import { Corridor3DScene } from './corridor3d.js';
 
 class NoctariaGame {
   constructor() {
@@ -441,8 +442,198 @@ class NoctariaGame {
     document.getElementById('btn-credits').onclick = () => this.openCreditsModal();
   }
 
+  // --- MODO 3D ALTERNÁVEL (CORREDOR 3D & RETORNO PARA 2D) ---
+  exit3DTo2D() {
+    if (document.pointerLockElement) {
+      document.exitPointerLock?.();
+    }
+    if (this.activeCorridor3D) {
+      this.activeCorridor3D.dispose();
+      this.activeCorridor3D = null;
+    }
+    audioSystem.stopAmbience();
+    this.renderGameWorld();
+  }
+
+  handleCorridorDoorInteract(door) {
+    if (!door) return;
+    if (door.id === 'door_basement') {
+      audioSystem.playDoor('open');
+      audioSystem.playFootstep(true);
+      this.showNotification('🚪 A porta do Porão Antigo se abre! Desça a escadaria para explorar a ala.', 'quest');
+      if (this.activeCorridor3D) {
+        this.activeCorridor3D.openBasementDoor();
+      }
+    } else {
+      audioSystem.playDoor('handle');
+      this.showNotification(`🔒 ${door.name}: ${door.inspectText}`, 'info');
+    }
+  }
+
+  enter3DCorridor(options = {}) {
+    if (this.activeCorridor3D) {
+      this.activeCorridor3D.dispose();
+      this.activeCorridor3D = null;
+    }
+    audioSystem.playAmbience('corridor');
+    const isBasement = (options && options.startInBasement) || this.state.currentChapter === 'phase_1';
+    const hudTitle = isBasement ? 'Exploração 3D • Ala das Cinzas' : 'Exploração 3D • Corredor dos Ecos';
+    const hudDesc = 'Use W/A/S/D para caminhar, Mouse para olhar, [E] para interagir, [V] 1ª/3ª pessoa ou clique em "Voltar ao Modo 2D" para retornar.';
+
+    this.root.innerHTML = `
+      <div class="corridor-3d-screen" id="corridor-3d-screen">
+        <div id="corridor-3d-canvas-container"></div>
+        <div class="corridor-loading" id="corridor-3d-loading" style="display:none;"></div>
+        <div class="corridor-hud">
+          <div class="corridor-hud-title">${hudTitle}</div>
+          <div class="corridor-hud-desc">${hudDesc}</div>
+        </div>
+        <div class="corridor-mini-menu-wrapper" id="corridor-mini-menu-wrapper" style="display:flex; gap:10px; align-items:flex-start;">
+          <button class="corridor-menu-toggle-btn" id="corridor-back-2d-btn" title="Alternar de volta para o Modo 2D Clicável" style="border-color: rgba(78,240,196,0.55); color: #4ef0c4;">
+            <span>⮌ MODO 2D</span>
+          </button>
+          <button class="corridor-menu-toggle-btn" id="corridor-menu-toggle-btn" title="Menu (Tecla F)">
+            <span>MENU</span>
+            <span class="corridor-key" style="margin-left: 8px;">F</span>
+          </button>
+          <div class="corridor-mini-menu-panel" id="corridor-mini-menu-panel">
+            <div class="corridor-mini-menu-header">
+              <span>Menu 3D</span>
+              <button class="corridor-mini-menu-close" id="corridor-mini-menu-close" aria-label="Fechar">&times;</button>
+            </div>
+            <div class="corridor-mini-menu-section-title">Ações</div>
+            <div class="corridor-mini-menu-actions">
+              <button class="btn-gothic corridor-menu-btn" id="corridor-menu-back-2d-btn" style="border-color: rgba(78,240,196,0.6);">
+                <span>⮌ VOLTAR AO MODO 2D</span>
+              </button>
+              <button class="btn-gothic corridor-menu-btn" id="corridor-resume-btn" title="Retomar o Jogo (Tecla K)">
+                <span>RETOMAR</span>
+                <span class="corridor-key" style="margin-left: 8px;">K</span>
+              </button>
+              <button class="btn-gothic corridor-menu-btn" id="corridor-journal-btn" title="Abrir Diário">
+                <span>DIÁRIO</span>
+              </button>
+              <button class="btn-gothic corridor-menu-btn" id="corridor-inv-btn" title="Abrir Inventário">
+                <span>INVENTÁRIO</span>
+              </button>
+              <button class="btn-gothic corridor-settings-btn" id="corridor-open-settings-btn" title="Abrir Configurações (Tecla C)">
+                <span>CONFIGURAÇÕES</span>
+                <span class="corridor-key" style="margin-left: 8px;">C</span>
+              </button>
+              <button class="btn-gothic corridor-menu-btn" id="corridor-exit-btn" title="Sair para o Menu Principal (Tecla L)">
+                <span>MENU PRINCIPAL</span>
+                <span class="corridor-key" style="margin-left: 8px;">L</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="corridor-interact-prompt" id="corridor-interact-prompt">
+          <button class="btn-enter-gate" id="btn-enter-gate">✦ INTERAGIR (E) ✦</button>
+        </div>
+        <div class="mobile-touch-controls" id="mobile-touch-controls">
+          <div class="mobile-joystick-zone" id="mobile-joystick-zone">
+            <div class="mobile-joystick-base" id="mobile-joystick-base">
+              <div class="mobile-joystick-stick" id="mobile-joystick-stick"></div>
+            </div>
+          </div>
+          <div class="mobile-action-buttons">
+            <button class="mobile-action-btn" id="mobile-btn-view" type="button" aria-label="Alternar Câmera">1ª/3ª</button>
+            <button class="mobile-action-btn" id="mobile-btn-run" type="button" aria-label="Correr">CORRER</button>
+            <button class="mobile-action-btn" id="mobile-btn-jump" type="button" aria-label="Pular">PULAR</button>
+            <button class="mobile-action-btn mobile-action-primary" id="mobile-btn-interact" type="button" aria-label="Interagir">ABRIR (E)</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const menuPanel = document.getElementById('corridor-mini-menu-panel');
+    const toggleCorridorMenu = () => {
+      if (!menuPanel) return;
+      if (document.pointerLockElement) document.exitPointerLock?.();
+      audioSystem.playUi('click');
+      menuPanel.classList.toggle('open');
+    };
+    const toggleCorridorSettings = () => {
+      if (document.pointerLockElement) document.exitPointerLock?.();
+      if (menuPanel) menuPanel.classList.remove('open');
+      if (this.activeModal) this.closeModal();
+      else this.openSettingsModal();
+    };
+
+    document.getElementById('corridor-back-2d-btn').onclick = () => this.exit3DTo2D();
+    document.getElementById('corridor-menu-back-2d-btn').onclick = () => this.exit3DTo2D();
+    document.getElementById('corridor-menu-toggle-btn').onclick = toggleCorridorMenu;
+    document.getElementById('corridor-mini-menu-close').onclick = toggleCorridorMenu;
+    document.getElementById('corridor-resume-btn').onclick = () => {
+      if (menuPanel) menuPanel.classList.remove('open');
+      audioSystem.playUi('click');
+    };
+    document.getElementById('corridor-journal-btn').onclick = () => {
+      if (menuPanel) menuPanel.classList.remove('open');
+      this.openJournalModal();
+    };
+    document.getElementById('corridor-inv-btn').onclick = () => {
+      if (menuPanel) menuPanel.classList.remove('open');
+      this.openInventoryModal();
+    };
+    document.getElementById('corridor-open-settings-btn').onclick = toggleCorridorSettings;
+    document.getElementById('corridor-exit-btn').onclick = () => {
+      if (document.pointerLockElement) document.exitPointerLock?.();
+      if (this.activeCorridor3D) {
+        this.activeCorridor3D.dispose();
+        this.activeCorridor3D = null;
+      }
+      audioSystem.stopAmbience();
+      this.renderMainMenu();
+    };
+
+    const container = document.getElementById('corridor-3d-canvas-container');
+    this.activeCorridor3D = new Corridor3DScene(container, {
+      startInBasement: isBasement,
+      savedTransform: (this.state.corridor3d && this.state.corridor3d.transform) || null,
+      onSaveTransform: (transform) => {
+        if (!this.state.corridor3d) this.state.corridor3d = {};
+        this.state.corridor3d.transform = transform;
+        this.saveGame();
+      },
+      onExit: () => this.exit3DTo2D(),
+      onEnterLibrary: () => this.exit3DTo2D(),
+      onDoorInteract: (door) => this.handleCorridorDoorInteract(door),
+      onToggleMenu: toggleCorridorMenu,
+      onOpenSettings: toggleCorridorSettings,
+      onResumeGame: () => {
+        if (menuPanel) menuPanel.classList.remove('open');
+      },
+      onRestartGame: () => {
+        if (this.activeCorridor3D) {
+          this.activeCorridor3D.dispose();
+          this.activeCorridor3D = null;
+        }
+        this.resetGame();
+      },
+      onExitGame: () => {
+        if (this.activeCorridor3D) {
+          this.activeCorridor3D.dispose();
+          this.activeCorridor3D = null;
+        }
+        audioSystem.stopAmbience();
+        this.renderMainMenu();
+      },
+      onTalkMorgana: () => this.startDialogue('morgana_phase1', 'start'),
+      onTalkElias: () => this.startDialogue(this.state.currentChapter === 'prologue' ? 'elias_arrival' : 'elias_phase1', 'start'),
+      onInspectNoticeBoard: () => this.examineNoticeBoard(),
+      onInspectPortrait: () => this.examineErasedPortrait(),
+      onInspectLedger: () => this.examineAlteredLedger()
+    });
+  }
+
   // --- CENA JOGÁVEL E VIEWPORT ---
   renderGameWorld() {
+    if (this.activeCorridor3D) {
+      this.activeCorridor3D.dispose();
+      this.activeCorridor3D = null;
+    }
+    audioSystem.stopAmbience();
     audioSystem.playMusic('exploration');
     const sceneId = this.state.currentScene || 'courtyard';
     const bgGenerator = SCENE_BACKGROUNDS[sceneId] || SCENE_BACKGROUNDS.courtyard;
@@ -509,6 +700,9 @@ class NoctariaGame {
             <button class="scene-pill-btn" id="btn-scene-quickmap" title="Ver no Mapa Arcano">
               <span>🧭 Cartografia</span>
             </button>
+            <button class="scene-pill-btn" id="btn-scene-toggle-3d" title="Alternar para o modo de exploração em 3D">
+              <span>✦ Modo 3D</span>
+            </button>
           </div>
         </aside>
 
@@ -573,6 +767,14 @@ class NoctariaGame {
     const btnQuickMap = document.getElementById('btn-scene-quickmap');
     if (btnQuickMap) {
       btnQuickMap.onclick = () => this.openMapModal();
+    }
+
+    const btnToggle3D = document.getElementById('btn-scene-toggle-3d');
+    if (btnToggle3D) {
+      btnToggle3D.onclick = () => {
+        audioSystem.playUi('click');
+        this.enter3DCorridor();
+      };
     }
 
     // Connect spell buttons
