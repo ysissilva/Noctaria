@@ -370,6 +370,7 @@ class NoctariaGame {
 
   // --- INIT APPLICATION ---
   start() {
+    this.applyResolutionSetting(this.state.settings?.resolution || 'auto');
     this.renderMainMenu();
   }
 
@@ -3496,12 +3497,49 @@ class NoctariaGame {
     };
   }
 
+  applyResolutionSetting(resolution = 'auto') {
+    const appEl = document.getElementById('app');
+    if (!appEl) return;
+
+    if (!resolution || resolution === 'auto') {
+      appEl.style.width = '';
+      appEl.style.height = '';
+      appEl.style.maxWidth = '';
+      appEl.style.maxHeight = '';
+      appEl.style.margin = '';
+      return;
+    }
+
+    const parts = String(resolution).split('x').map(Number);
+    if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
+      const targetW = Math.min(parts[0], window.innerWidth || parts[0]);
+      const targetH = Math.min(parts[1], window.innerHeight || parts[1]);
+      appEl.style.width = `${targetW}px`;
+      appEl.style.height = `${targetH}px`;
+      appEl.style.maxWidth = '100vw';
+      appEl.style.maxHeight = '100vh';
+      appEl.style.margin = 'auto';
+    }
+  }
+
   openSettingsModal() {
     this.closeModal(true);
     document.querySelectorAll('#active-modal').forEach((el) => el.remove());
 
-    const s = this.state.settings;
+    const s = this.state.settings || {};
+    const savedResolution = s.resolution || 'auto';
     const isCurrentlyFullscreen = Boolean(document.fullscreenElement);
+    const savedScreenMode = isCurrentlyFullscreen ? 'fullscreen' : (s.screenMode || 'windowed');
+
+    const maxW = (typeof window !== 'undefined' && window.screen && window.screen.width) ? window.screen.width : 1920;
+    const maxH = (typeof window !== 'undefined' && window.screen && window.screen.height) ? window.screen.height : 1080;
+    const resolutionPresets = [
+      { value: 'auto', label: `Automática (${maxW}x${maxH})` },
+      { value: '1920x1080', label: '1920x1080 (Full HD)', w: 1920, h: 1080 },
+      { value: '1600x900', label: '1600x900', w: 1600, h: 900 },
+      { value: '1366x768', label: '1366x768', w: 1366, h: 768 },
+      { value: '1280x720', label: '1280x720 (HD)', w: 1280, h: 720 }
+    ].filter((r) => !r.w || (r.w <= maxW && r.h <= maxH) || r.value === savedResolution);
 
     const modalBackdrop = document.createElement('div');
     modalBackdrop.className = 'modal-backdrop';
@@ -3511,6 +3549,11 @@ class NoctariaGame {
         <button type="button" class="settings-close-x" id="settings-close-x" aria-label="Fechar e cancelar alterações" title="Fechar">✕</button>
 
         <div class="settings-modal-header settings-modal-header-centered">
+          <div class="settings-geo-crest" aria-hidden="true">
+            <span class="settings-geo-wing"></span>
+            <span class="settings-geo-diamond">◆</span>
+            <span class="settings-geo-wing"></span>
+          </div>
           <h2 class="settings-modal-title" id="settings-modal-title">CONFIGURAÇÕES</h2>
         </div>
 
@@ -3521,7 +3564,7 @@ class NoctariaGame {
               <span>VOLUME DA MÚSICA</span>
             </label>
             <div class="settings-row-control settings-slider-group">
-              <input type="range" class="settings-range" id="music-vol" min="0" max="100" value="${s.musicVolume}">
+              <input type="range" class="settings-range" id="music-vol" min="0" max="100" value="${s.musicVolume ?? 70}">
               <span class="settings-vol-icon" aria-hidden="true">🔊</span>
             </div>
           </div>
@@ -3532,21 +3575,21 @@ class NoctariaGame {
               <span>VOLUME DOS EFEITOS SONOROS</span>
             </label>
             <div class="settings-row-control settings-slider-group">
-              <input type="range" class="settings-range" id="sfx-vol" min="0" max="100" value="${s.sfxVolume}">
+              <input type="range" class="settings-range" id="sfx-vol" min="0" max="100" value="${s.sfxVolume ?? 80}">
               <span class="settings-vol-icon" aria-hidden="true">🔊</span>
             </div>
           </div>
 
           <div class="settings-row">
-            <label class="settings-row-label" for="speed-select">
-              <span class="settings-row-icon" aria-hidden="true">⌨</span>
-              <span>VELOCIDADE DO TEXTO</span>
+            <label class="settings-row-label" for="resolution-select">
+              <span class="settings-row-icon" aria-hidden="true">🖥</span>
+              <span>RESOLUÇÃO DA TELA</span>
             </label>
             <div class="settings-row-control">
-              <select class="settings-select" id="speed-select">
-                <option value="normal" ${s.textSpeed === 'normal' ? 'selected' : ''}>Normal</option>
-                <option value="fast" ${s.textSpeed === 'fast' ? 'selected' : ''}>Rápida</option>
-                <option value="instant" ${s.textSpeed === 'instant' ? 'selected' : ''}>Instantânea</option>
+              <select class="settings-select" id="resolution-select">
+                ${resolutionPresets.map((opt) => `
+                  <option value="${opt.value}" ${savedResolution === opt.value ? 'selected' : ''}>${opt.label}</option>
+                `).join('')}
               </select>
             </div>
           </div>
@@ -3554,12 +3597,12 @@ class NoctariaGame {
           <div class="settings-row">
             <label class="settings-row-label" for="screen-mode-select">
               <span class="settings-row-icon" aria-hidden="true">⚙</span>
-              <span>MODO TELA</span>
+              <span>MODO DE TELA</span>
             </label>
             <div class="settings-row-control">
               <select class="settings-select" id="screen-mode-select">
-                <option value="windowed" ${!isCurrentlyFullscreen ? 'selected' : ''}>Modo Janela</option>
-                <option value="fullscreen" ${isCurrentlyFullscreen ? 'selected' : ''}>Tela Cheia</option>
+                <option value="windowed" ${savedScreenMode === 'windowed' ? 'selected' : ''}>Modo Janela</option>
+                <option value="fullscreen" ${savedScreenMode === 'fullscreen' ? 'selected' : ''}>Tela Cheia</option>
               </select>
             </div>
           </div>
@@ -3579,7 +3622,7 @@ class NoctariaGame {
     this.root.appendChild(modalBackdrop);
     this.activeModal = modalBackdrop;
 
-    // Mesma função para X, Cancelar, ESC e clique fora: fecha imediatamente sem aplicar nem salvar alterações
+    // Mesma função para X, CANCELAR, ESC e clique fora: fecha imediatamente sem aplicar nem salvar alterações
     const cancelAndClose = () => {
       if (this._modalEscHandler) {
         document.removeEventListener('keydown', this._modalEscHandler);
@@ -3624,7 +3667,7 @@ class NoctariaGame {
       confirmBtn.addEventListener('click', () => {
         const musicEl = modalBackdrop.querySelector('#music-vol');
         const sfxEl = modalBackdrop.querySelector('#sfx-vol');
-        const speedEl = modalBackdrop.querySelector('#speed-select');
+        const resEl = modalBackdrop.querySelector('#resolution-select');
         const screenEl = modalBackdrop.querySelector('#screen-mode-select');
 
         if (musicEl) {
@@ -3637,13 +3680,18 @@ class NoctariaGame {
         }
         audioSystem.applyVolumes();
         audioSystem.savePreferences();
-        if (speedEl) this.state.settings.textSpeed = speedEl.value;
+
+        if (resEl) {
+          this.state.settings.resolution = resEl.value;
+          this.applyResolutionSetting(this.state.settings.resolution);
+        }
 
         const selectedScreenMode = screenEl ? screenEl.value : 'windowed';
+        this.state.settings.screenMode = selectedScreenMode;
         if (selectedScreenMode === 'fullscreen' && !document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
+          document.documentElement.requestFullscreen?.().catch(() => {});
         } else if (selectedScreenMode === 'windowed' && document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
+          document.exitFullscreen?.().catch(() => {});
         }
 
         this.saveGame();

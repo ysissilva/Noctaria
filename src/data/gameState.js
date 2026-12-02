@@ -396,6 +396,8 @@ export const INITIAL_STATE = {
   settings: {
     musicVolume: 70,
     sfxVolume: 80,
+    resolution: 'auto',
+    screenMode: 'windowed',
     reducedMotion: false,
     textSpeed: 'normal'
   }
