@@ -3073,25 +3073,29 @@ class NoctariaGame {
 
   getArcaneArchCrestSvg() {
     return `
-      <svg viewBox="0 0 220 44" class="arcane-arch-crest-svg" aria-hidden="true">
+      <svg viewBox="0 0 320 64" class="arcane-arch-crest-svg" aria-hidden="true">
         <defs>
           <linearGradient id="archSilver" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="rgba(183,183,200,0)"/>
-            <stop offset="30%" stop-color="#b7b7c8"/>
-            <stop offset="50%" stop-color="#e4e7f5"/>
-            <stop offset="70%" stop-color="#b7b7c8"/>
+            <stop offset="22%" stop-color="#b7b7c8"/>
+            <stop offset="50%" stop-color="#eef0ff"/>
+            <stop offset="78%" stop-color="#b7b7c8"/>
             <stop offset="100%" stop-color="rgba(183,183,200,0)"/>
           </linearGradient>
           <linearGradient id="archViolet" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#a58ae8"/>
+            <stop offset="0%" stop-color="#c4b2ff"/>
             <stop offset="100%" stop-color="#5376c8"/>
           </linearGradient>
         </defs>
-        <path d="M12 34 Q72 32 110 8 Q148 32 208 34" fill="none" stroke="url(#archSilver)" stroke-width="1.4"/>
-        <path d="M36 37 Q82 35 110 16 Q138 35 184 37" fill="none" stroke="url(#archViolet)" stroke-width="1" opacity="0.75"/>
-        <polygon points="110,4 114,15 125,19 114,23 110,34 106,23 95,19 106,15" fill="url(#archViolet)" stroke="#e4e7f5" stroke-width="0.7"/>
-        <circle cx="72" cy="27" r="2" fill="#b7b7c8"/>
-        <circle cx="148" cy="27" r="2" fill="#b7b7c8"/>
+        <path d="M12 52 Q92 48 160 10 Q228 48 308 52" fill="none" stroke="url(#archSilver)" stroke-width="1.6"/>
+        <path d="M44 56 Q106 50 160 20 Q214 50 276 56" fill="none" stroke="url(#archViolet)" stroke-width="1.15" opacity="0.85"/>
+        <path d="M122 36 Q160 8 198 36" fill="none" stroke="url(#archSilver)" stroke-width="1" opacity="0.7"/>
+        <polygon points="160,3 165,17 179,22 165,27 160,41 155,27 141,22 155,17" fill="url(#archViolet)" stroke="#eef0ff" stroke-width="0.9"/>
+        <circle cx="160" cy="22" r="2.6" fill="#eef0ff"/>
+        <circle cx="102" cy="39" r="2.2" fill="#b7b7c8"/>
+        <circle cx="218" cy="39" r="2.2" fill="#b7b7c8"/>
+        <polygon points="74,45 77,48 74,51 71,48" fill="#a58ae8"/>
+        <polygon points="246,45 249,48 246,51 243,48" fill="#a58ae8"/>
       </svg>
     `;
   }
