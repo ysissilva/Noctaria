@@ -726,6 +726,9 @@ class NoctariaGame {
           <!-- Hotspots & Clickable World Layer -->
           <div class="scene-interactive-layer" id="interactive-layer"></div>
 
+          <!-- Visible Corner Action Dock (Phase Transitions & Scene Discoveries) -->
+          <div class="scene-corner-dock" id="scene-corner-dock" aria-label="Ações da Cena"></div>
+
           <!-- Bottom Spell Bar -->
           <div class="spell-bar" id="spell-bar">
             ${playerSpells.length === 0 ? `
@@ -876,6 +879,7 @@ class NoctariaGame {
     const layer = document.getElementById('interactive-layer');
     if (!layer) return;
     layer.innerHTML = '';
+    this._sceneHotspotItems = [];
     const scene = this.state.currentScene;
     const chapter = this.state.currentChapter;
 
@@ -1199,6 +1203,8 @@ class NoctariaGame {
         this.openEpilogueSummaryModal();
       }, '#4ef0c4');
     }
+
+    this.renderSceneCornerDock();
   }
 
   createHotspot(parent, left, top, label, onClick, color = '#A58AE8') {
@@ -1206,7 +1212,7 @@ class NoctariaGame {
     const isCharacter = label.includes('Crowe') || label.includes('Morgana') || label.includes('Vespera') || label.includes('Octavian') || label.includes('Celeste') || label.includes('Seraphine');
     const isPuzzle = label.includes('Enigma') || label.includes('Decifração') || label.includes('Caldeirão') || label.includes('Retratos') || label.includes('Badaladas');
     const isSpellObject = label.includes('REVELARE') || label.includes('MEMORIA') || label.includes('APERTURA') || label.includes('Runas');
-    const isEntrance = label.includes('Entrada') || label.includes('Passagem') || label.includes('Portal') || label.includes('Acesso') || label.includes('Fissura');
+    const isEntrance = label.includes('Entrada') || label.includes('Passagem') || label.includes('Portal') || label.includes('Acesso') || label.includes('Fissura') || label.includes('Seguir');
     
     let kindClass = 'kind-investigate';
     let badgeText = 'Examinar';
@@ -1262,6 +1268,78 @@ class NoctariaGame {
     };
 
     parent.appendChild(spot);
+
+    if (!this._sceneHotspotItems) this._sceneHotspotItems = [];
+    this._sceneHotspotItems.push({ spot, label, kindClass, badgeText, isInvestigated });
+  }
+
+  renderSceneCornerDock() {
+    const dock = document.getElementById('scene-corner-dock');
+    if (!dock) return;
+    const items = this._sceneHotspotItems || [];
+    if (items.length === 0) {
+      dock.innerHTML = '';
+      dock.style.display = 'none';
+      return;
+    }
+
+    dock.style.display = 'flex';
+    const sorted = [
+      ...items.filter((it) => it.kindClass === 'kind-travel'),
+      ...items.filter((it) => it.kindClass !== 'kind-travel')
+    ];
+
+    const iconMap = {
+      'kind-travel': '▸',
+      'kind-dialogue': '◈',
+      'kind-puzzle': '✧',
+      'kind-spell': '✦',
+      'kind-investigate': '◇'
+    };
+
+    dock.innerHTML = `
+      <div class="scene-corner-dock-header">
+        <span class="dock-title">◆ EXPLORAR CENA</span>
+        <button type="button" class="dock-toggle-btn" id="btn-dock-toggle" title="Recolher/Expandir ações" aria-label="Recolher ou expandir ações">▾</button>
+      </div>
+      <div class="scene-corner-dock-list" id="scene-corner-dock-list"></div>
+    `;
+
+    const listEl = dock.querySelector('#scene-corner-dock-list');
+    const toggleBtn = dock.querySelector('#btn-dock-toggle');
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        const collapsed = dock.classList.toggle('is-collapsed');
+        toggleBtn.textContent = collapsed ? '▸' : '▾';
+      };
+    }
+
+    sorted.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `corner-action-btn ${item.kindClass} ${item.isInvestigated ? 'is-investigated' : ''}`;
+      btn.innerHTML = `
+        <span class="corner-btn-glyph" aria-hidden="true">${iconMap[item.kindClass] || '◇'}</span>
+        <span class="corner-btn-info">
+          <span class="corner-btn-cat">${item.badgeText}</span>
+          <span class="corner-btn-label">${item.label}</span>
+        </span>
+        <span class="corner-btn-state" aria-hidden="true">${item.isInvestigated ? '✓' : '●'}</span>
+      `;
+
+      btn.onmouseenter = () => item.spot.classList.add('is-dock-hovered');
+      btn.onmouseleave = () => item.spot.classList.remove('is-dock-hovered');
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        item.spot.classList.remove('is-dock-hovered');
+        item.spot.click();
+        btn.classList.add('is-investigated');
+        const stateEl = btn.querySelector('.corner-btn-state');
+        if (stateEl) stateEl.textContent = '✓';
+      };
+
+      listEl.appendChild(btn);
+    });
   }
 
   // --- INTERAÇÕES ESPECÍFICAS DE INVESTIGAÇÃO ---

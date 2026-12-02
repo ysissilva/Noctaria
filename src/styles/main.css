@@ -971,6 +971,200 @@ body, html {
   font-weight: bold;
 }
 
+.hotspot.is-dock-hovered {
+  transform: translate(-50%, -50%) scale(1.35);
+  z-index: 28;
+}
+
+.hotspot.is-dock-hovered .hotspot-core-spark {
+  opacity: 1;
+  transform: scale(1.35);
+  box-shadow: 0 0 18px var(--spark-color, #a58ae8), 0 0 36px var(--spark-color, #a58ae8);
+}
+
+.hotspot.is-dock-hovered .hotspot-badge-tag {
+  opacity: 1;
+  transform: translateY(0);
+  border-color: rgba(165, 138, 232, 0.7);
+}
+
+/* ==========================================================================
+   VISIBLE CORNER ACTION DOCK (PHASE TRANSITIONS & SCENE DISCOVERIES)
+   ========================================================================== */
+.scene-corner-dock {
+  position: absolute;
+  left: 16px;
+  bottom: 66px;
+  z-index: 26;
+  width: min(295px, 44vw);
+  max-height: calc(100% - 100px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(8, 11, 24, 0.9) 0%, rgba(4, 6, 15, 0.94) 100%);
+  border: 1px solid rgba(183, 183, 200, 0.3);
+  border-radius: 16px 16px 10px 10px;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.86),
+    0 0 24px rgba(118, 80, 184, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.scene-corner-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(183, 183, 200, 0.16);
+  background: rgba(16, 22, 46, 0.72);
+}
+
+.dock-title {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--color-aged-silver);
+}
+
+.dock-toggle-btn {
+  background: transparent;
+  border: 1px solid rgba(183, 183, 200, 0.25);
+  border-radius: 4px;
+  color: var(--color-aged-silver);
+  width: 20px;
+  height: 20px;
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.dock-toggle-btn:hover {
+  border-color: var(--color-luminous-purple);
+  color: #fff;
+}
+
+.scene-corner-dock.is-collapsed .scene-corner-dock-list {
+  display: none;
+}
+
+.scene-corner-dock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow-y: auto;
+  max-height: 250px;
+}
+
+.corner-action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  text-align: left;
+  background: rgba(14, 19, 40, 0.84);
+  border: 1px solid rgba(183, 183, 200, 0.22);
+  border-radius: 9px;
+  color: var(--color-lunar-white);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.corner-action-btn:hover {
+  transform: translateX(3px);
+  background: rgba(28, 39, 78, 0.94);
+  border-color: rgba(165, 138, 232, 0.72);
+  box-shadow: 0 0 16px rgba(118, 80, 184, 0.28);
+}
+
+.corner-action-btn.kind-travel {
+  background: linear-gradient(135deg, rgba(66, 48, 128, 0.55) 0%, rgba(22, 36, 78, 0.9) 100%);
+  border-color: rgba(128, 166, 255, 0.55);
+}
+
+.corner-action-btn.kind-travel:hover {
+  border-color: #9dc0ff;
+  box-shadow: 0 0 18px rgba(83, 118, 200, 0.42);
+}
+
+.corner-btn-glyph {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(183, 183, 200, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  color: var(--color-luminous-purple);
+}
+
+.corner-action-btn.kind-dialogue .corner-btn-glyph { color: #f7b267; }
+.corner-action-btn.kind-puzzle .corner-btn-glyph { color: var(--color-emerald-arcane); }
+.corner-action-btn.kind-travel .corner-btn-glyph { color: #7bb4ff; }
+.corner-action-btn.kind-spell .corner-btn-glyph { color: #c4b2ff; }
+
+.corner-btn-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.corner-btn-cat {
+  font-family: var(--font-ui);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-aged-silver);
+  opacity: 0.85;
+}
+
+.corner-btn-label {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #eef0ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.corner-btn-state {
+  font-size: 0.65rem;
+  color: var(--color-luminous-purple);
+  flex-shrink: 0;
+}
+
+.corner-action-btn.is-investigated {
+  opacity: 0.74;
+}
+
+.corner-action-btn.is-investigated .corner-btn-state {
+  color: var(--color-emerald-arcane);
+}
+
+@media (max-width: 768px) {
+  .scene-corner-dock {
+    left: 8px;
+    bottom: 58px;
+    width: min(240px, 60vw);
+  }
+  .scene-corner-dock-list {
+    max-height: 150px;
+  }
+}
+
 /* Standee 2D do Protagonista / Personagem explorador */
 .player-standee {
   position: absolute;
