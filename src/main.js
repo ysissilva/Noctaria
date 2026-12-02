@@ -3508,13 +3508,9 @@ class NoctariaGame {
     modalBackdrop.id = 'active-modal';
     modalBackdrop.innerHTML = `
       <div class="settings-modal-shell" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-        <div class="settings-rose settings-rose-tl" aria-hidden="true">${this.getGothicRoseSvg()}</div>
-        <div class="settings-rose settings-rose-br" aria-hidden="true">${this.getGothicRoseSvg()}</div>
-
         <button type="button" class="settings-close-x" id="settings-close-x" aria-label="Fechar e cancelar alterações" title="Fechar">✕</button>
 
-        <div class="settings-modal-header">
-          <span class="settings-title-star" aria-hidden="true">✦</span>
+        <div class="settings-modal-header settings-modal-header-centered">
           <h2 class="settings-modal-title" id="settings-modal-title">CONFIGURAÇÕES</h2>
         </div>
 
@@ -3571,13 +3567,11 @@ class NoctariaGame {
 
         <div class="settings-bottom-divider" aria-hidden="true">
           <span class="settings-divider-line"></span>
-          <span class="settings-divider-star">✦</span>
-          <span class="settings-divider-line"></span>
         </div>
 
         <div class="settings-modal-actions">
-          <button type="button" class="settings-btn settings-btn-cancel" id="settings-cancel-btn">Cancelar</button>
-          <button type="button" class="settings-btn settings-btn-confirm" id="settings-confirm-btn">Confirmar</button>
+          <button type="button" class="settings-btn settings-btn-cancel" id="settings-cancel-btn">CANCELAR</button>
+          <button type="button" class="settings-btn settings-btn-confirm" id="settings-confirm-btn">CONFIRMAR</button>
         </div>
       </div>
     `;
