@@ -677,7 +677,7 @@ export function generateCastleCorridorSvg() {
 export const SCENE_IMAGES = {
   courtyard: '/assets/images/scenes/courtyard.jpg',
   ashes_hall: '/assets/images/scenes/ashes_hall.jpg',
-  library: '/assets/images/scenes/library.jpg',
+  library: '/assets/images/scenes/library.jpg?v=2',
   alchemy_lab: '/assets/images/scenes/alchemy_lab.jpg',
   dormitory: '/assets/images/scenes/dormitory.jpg',
   sealed_wing: '/assets/images/scenes/sealed_wing.jpg',
