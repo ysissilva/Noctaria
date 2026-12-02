@@ -448,26 +448,27 @@ body, html {
   padding-left: 0;
 }
 
-/* 5.4 Botões do menu organizados horizontalmente */
+/* 5.4 Botões do menu organizados em grade simétrica */
 .menu-actions {
   position: relative;
   z-index: 12;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  gap: 14px;
-  width: 100%;
-  max-width: 1100px;
+  justify-items: stretch;
+  gap: 12px;
+  width: min(820px, 92vw);
+  margin: 4px auto 0;
 }
 
 .btn-gothic {
   position: relative;
+  width: 100%;
+  min-height: 44px;
   font-family: var(--font-ui);
-  font-size: 0.95rem;
-  letter-spacing: 0.12em;
-  padding: 12px 24px;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  padding: 10px 14px;
   color: var(--color-lunar-white);
   background: rgba(16, 23, 47, 0.85);
   border: 1px solid rgba(183, 183, 200, 0.3);
@@ -488,11 +489,18 @@ body, html {
   background: rgba(36, 59, 112, 0.9);
   border-color: var(--color-luminous-purple);
   box-shadow: 0 0 20px rgba(165, 138, 232, 0.4);
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   color: #fff;
 }
 
 .btn-gothic.btn-primary {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(290px, 100%);
+  min-height: 48px;
+  padding: 12px 28px;
+  font-size: 0.92rem;
+  letter-spacing: 0.14em;
   background: linear-gradient(135deg, rgba(118, 80, 184, 0.65) 0%, rgba(36, 59, 112, 0.85) 100%);
   border: 1px solid var(--color-luminous-purple);
   font-weight: 600;
@@ -1811,11 +1819,13 @@ body, html {
     padding: 12px;
   }
   .menu-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(440px, 92vw);
     gap: 10px;
   }
   .btn-gothic {
-    padding: 10px 16px;
-    font-size: 0.88rem;
+    padding: 10px 12px;
+    font-size: 0.78rem;
   }
   .dialogue-overlay {
     flex-direction: column;
@@ -3782,10 +3792,17 @@ body.cursor-talk #custom-cursor .cursor-inspect-icon {
   }
   .menu-actions {
     gap: 8px;
+    width: min(720px, 92vw);
   }
   .btn-gothic {
-    padding: 7px 14px;
-    font-size: 0.76rem;
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+  .btn-gothic.btn-primary {
+    min-height: 40px;
+    padding: 8px 20px;
+    font-size: 0.8rem;
   }
 
   /* HUD Superior mais enxuto */

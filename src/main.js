@@ -393,27 +393,27 @@ class NoctariaGame {
         <nav class="menu-actions" aria-label="Menu Principal">
           <button class="btn-gothic btn-primary" id="btn-start-game">
             <span>INICIAR AVENTURA</span>
-            <span class="btn-icon">✦</span>
+            <span class="btn-icon" aria-hidden="true">✦</span>
           </button>
 
           <button class="btn-gothic" id="btn-continue-game" ${hasSavedGame ? '' : 'disabled'}>
             <span>CONTINUAR</span>
-            <span class="btn-icon">🕮</span>
+            <span class="btn-icon" aria-hidden="true">◈</span>
           </button>
 
           <button class="btn-gothic" id="btn-characters">
             <span>PERSONAGENS</span>
-            <span class="btn-icon">👥</span>
+            <span class="btn-icon" aria-hidden="true">✧</span>
           </button>
 
           <button class="btn-gothic" id="btn-settings">
             <span>CONFIGURAÇÕES</span>
-            <span class="btn-icon">⚙</span>
+            <span class="btn-icon" aria-hidden="true">⚙</span>
           </button>
 
           <button class="btn-gothic" id="btn-credits">
             <span>CRÉDITOS</span>
-            <span class="btn-icon">📜</span>
+            <span class="btn-icon" aria-hidden="true">❖</span>
           </button>
         </nav>
       </div>
