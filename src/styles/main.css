@@ -458,7 +458,7 @@ body, html {
   justify-items: stretch;
   gap: 12px;
   width: min(820px, 92vw);
-  margin: clamp(34px, 5.5vh, 60px) auto 0;
+  margin: clamp(48px, 7.5vh, 80px) auto 0;
 }
 
 .btn-gothic {
