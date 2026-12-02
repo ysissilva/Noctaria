@@ -651,46 +651,48 @@ class NoctariaGame {
 
     this.root.innerHTML = `
       <div class="game-viewport">
-        <!-- Top HUD Bar -->
+        <!-- Top HUD Bar (Reformulada: Arcos Ogivais, Prata e Violeta) -->
         <header class="game-topbar">
           <div class="topbar-location">
-            <span class="loc-icon">🏛</span>
+            <div class="topbar-arch-emblem" aria-hidden="true">
+              <span class="loc-icon">✧</span>
+            </div>
             <div class="topbar-title-group">
+              <span class="loc-category-badge">◆ ${currentLocCfg.category || 'Recinto Sagrado'} ◆</span>
               <span class="loc-name">${currentLocCfg.locationName}</span>
-              <span class="loc-category-badge">${currentLocCfg.category || 'Recinto Sagrado'}</span>
             </div>
           </div>
-          <div class="topbar-nav">
+          <nav class="topbar-nav" aria-label="Navegação Principal">
             <button class="nav-btn nav-btn-primary" id="hud-map-btn" title="Mapa de Noctária e Viagem Rápida">
-              <span class="nav-icon">🗺</span>
-              <span>Mapa Arcano</span>
+              <span class="nav-icon">◈</span>
+              <span class="nav-label">Mapa Arcano</span>
               <span class="badge-count">${this.state.unlockedScenes.length}/10</span>
             </button>
             <button class="nav-btn" id="hud-journal-btn" title="Diário de Pistas e Missões">
-              <span class="nav-icon">📖</span>
-              <span>Diário</span>
+              <span class="nav-icon">✦</span>
+              <span class="nav-label">Diário</span>
               <span class="badge-count" id="journal-badge">${this.state.player.clues.length}</span>
             </button>
             <button class="nav-btn" id="hud-inventory-btn" title="Inventário de Relíquias">
               <span class="nav-icon">🗝</span>
-              <span>Inventário</span>
+              <span class="nav-label">Inventário</span>
               <span class="badge-count" id="inventory-badge">${this.state.player.inventory.length}</span>
             </button>
             <button class="nav-btn" id="hud-characters-btn" title="Relações e Arquivos de Personagens">
-              <span class="nav-icon">👥</span>
-              <span>Personagens</span>
+              <span class="nav-icon">❖</span>
+              <span class="nav-label">Personagens</span>
             </button>
             <button class="nav-btn nav-btn-subtle" id="hud-menu-btn" title="Menu Principal">
               <span class="nav-icon">⚙</span>
-              <span>Menu</span>
+              <span class="nav-label">Menu</span>
             </button>
-          </div>
+          </nav>
         </header>
 
-        <!-- Exploration Info Banner (Atmosphere & Clues) -->
+        <!-- Exploration Info Banner (Barra de Frases e Ações Secundárias) -->
         <aside class="scene-ambient-bar">
           <div class="ambient-status">
-            <span class="status-dot"></span>
+            <span class="status-rune" aria-hidden="true">✧</span>
             <span class="ambient-text">“${currentLocCfg.atmosphere || 'Uma quietude gótica paira no ambiente de pedra.'}”</span>
           </div>
           <div class="scene-actions-pills">
@@ -700,12 +702,12 @@ class NoctariaGame {
               </button>
             ` : ''}
             <button class="scene-pill-btn" id="btn-scene-observe" title="Examinar detalhes arquitetônicos e atmosfera da ala">
-              <span>👁 Examinar Ambiente</span>
+              <span>◈ Examinar</span>
             </button>
             <button class="scene-pill-btn" id="btn-scene-quickmap" title="Ver no Mapa Arcano">
-              <span>🧭 Cartografia</span>
+              <span>❖ Cartografia</span>
             </button>
-            <button class="scene-pill-btn" id="btn-scene-toggle-3d" title="Alternar para o modo de exploração em 3D">
+            <button class="scene-pill-btn scene-pill-accent" id="btn-scene-toggle-3d" title="Alternar para o modo de exploração em 3D">
               <span>✦ Modo 3D</span>
             </button>
           </div>
@@ -3069,6 +3071,31 @@ class NoctariaGame {
     `;
   }
 
+  getArcaneArchCrestSvg() {
+    return `
+      <svg viewBox="0 0 220 44" class="arcane-arch-crest-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="archSilver" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(183,183,200,0)"/>
+            <stop offset="30%" stop-color="#b7b7c8"/>
+            <stop offset="50%" stop-color="#e4e7f5"/>
+            <stop offset="70%" stop-color="#b7b7c8"/>
+            <stop offset="100%" stop-color="rgba(183,183,200,0)"/>
+          </linearGradient>
+          <linearGradient id="archViolet" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a58ae8"/>
+            <stop offset="100%" stop-color="#5376c8"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 34 Q72 32 110 8 Q148 32 208 34" fill="none" stroke="url(#archSilver)" stroke-width="1.4"/>
+        <path d="M36 37 Q82 35 110 16 Q138 35 184 37" fill="none" stroke="url(#archViolet)" stroke-width="1" opacity="0.75"/>
+        <polygon points="110,4 114,15 125,19 114,23 110,34 106,23 95,19 106,15" fill="url(#archViolet)" stroke="#e4e7f5" stroke-width="0.7"/>
+        <circle cx="72" cy="27" r="2" fill="#b7b7c8"/>
+        <circle cx="148" cy="27" r="2" fill="#b7b7c8"/>
+      </svg>
+    `;
+  }
+
   openModal(title, contentOrOptions) {
     // Immediate cleanup if another modal is already open to avoid race conditions
     if (this.activeModal) {
@@ -3085,9 +3112,13 @@ class NoctariaGame {
     modalBackdrop.className = 'modal-backdrop';
     modalBackdrop.id = 'active-modal';
     modalBackdrop.innerHTML = `
-      <div class="gothic-modal gothic-modal-image-frame" role="dialog" aria-modal="true" aria-labelledby="gothic-modal-title">
-        <!-- Close Button aligned over the ornate X in the top-right corner of the frame -->
-        <button class="modal-close-btn" id="modal-close-x" aria-label="Fechar" title="Fechar">&times;</button>
+      <div class="gothic-modal gothic-modal-arched" role="dialog" aria-modal="true" aria-labelledby="gothic-modal-title">
+        <div class="arcane-modal-crest">${this.getArcaneArchCrestSvg()}</div>
+        <span class="modal-arcane-glyph glyph-tl" aria-hidden="true">✧</span>
+        <span class="modal-arcane-glyph glyph-bl" aria-hidden="true">◇</span>
+        <span class="modal-arcane-glyph glyph-br" aria-hidden="true">◇</span>
+
+        <button type="button" class="modal-close-btn" id="modal-close-x" aria-label="Fechar" title="Fechar">✕</button>
 
         <div class="modal-inner-frame">
           <div class="modal-header">
@@ -3112,7 +3143,7 @@ class NoctariaGame {
       });
     }
 
-    document.getElementById('modal-close-x').onclick = () => this.closeModal();
+    modalBackdrop.querySelector('#modal-close-x').onclick = () => this.closeModal();
     modalBackdrop.onclick = (e) => {
       if (e.target === modalBackdrop) this.closeModal();
     };
@@ -3178,22 +3209,17 @@ class NoctariaGame {
     modalBackdrop.className = 'modal-backdrop';
     modalBackdrop.id = 'active-modal';
     modalBackdrop.innerHTML = `
-      <div class="settings-modal-shell gothic-dialog-shell" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
-        <div class="settings-rose settings-rose-tl" aria-hidden="true">${this.getGothicRoseSvg()}</div>
-        <div class="settings-rose settings-rose-br" aria-hidden="true">${this.getGothicRoseSvg()}</div>
-
+      <div class="settings-modal-shell gothic-arched-panel gothic-dialog-shell" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+        <div class="arcane-modal-crest">${this.getArcaneArchCrestSvg()}</div>
         <button type="button" class="settings-close-x" id="confirm-close-x" aria-label="Fechar" title="Fechar">✕</button>
 
-        <div class="settings-modal-header">
-          <span class="settings-title-star" aria-hidden="true">✦</span>
+        <div class="settings-modal-header settings-modal-header-centered">
           <h2 class="settings-modal-title" id="confirm-dialog-title">${title}</h2>
         </div>
 
         <div class="gothic-dialog-message">${message}</div>
 
         <div class="settings-bottom-divider" aria-hidden="true">
-          <span class="settings-divider-line"></span>
-          <span class="settings-divider-star">✦</span>
           <span class="settings-divider-line"></span>
         </div>
 
@@ -3248,14 +3274,11 @@ class NoctariaGame {
     noticeBackdrop.className = 'modal-backdrop gothic-notice-backdrop';
     noticeBackdrop.style.zIndex = '10050';
     noticeBackdrop.innerHTML = `
-      <div class="settings-modal-shell gothic-dialog-shell" role="alertdialog" aria-modal="true" aria-labelledby="notice-dialog-title">
-        <div class="settings-rose settings-rose-tl" aria-hidden="true">${this.getGothicRoseSvg()}</div>
-        <div class="settings-rose settings-rose-br" aria-hidden="true">${this.getGothicRoseSvg()}</div>
-
+      <div class="settings-modal-shell gothic-arched-panel gothic-dialog-shell" role="alertdialog" aria-modal="true" aria-labelledby="notice-dialog-title">
+        <div class="arcane-modal-crest">${this.getArcaneArchCrestSvg()}</div>
         <button type="button" class="settings-close-x" id="notice-close-x" aria-label="Fechar" title="Fechar">✕</button>
 
-        <div class="settings-modal-header">
-          <span class="settings-title-star" aria-hidden="true">✦</span>
+        <div class="settings-modal-header settings-modal-header-centered">
           <h2 class="settings-modal-title" id="notice-dialog-title">${title}</h2>
         </div>
 
@@ -3263,12 +3286,10 @@ class NoctariaGame {
 
         <div class="settings-bottom-divider" aria-hidden="true">
           <span class="settings-divider-line"></span>
-          <span class="settings-divider-star">✦</span>
-          <span class="settings-divider-line"></span>
         </div>
 
         <div class="settings-modal-actions">
-          <button type="button" class="settings-btn settings-btn-confirm" id="notice-ok-btn">Entendido</button>
+          <button type="button" class="settings-btn settings-btn-confirm" id="notice-ok-btn">ENTENDIDO</button>
         </div>
       </div>
     `;
@@ -3545,15 +3566,11 @@ class NoctariaGame {
     modalBackdrop.className = 'modal-backdrop';
     modalBackdrop.id = 'active-modal';
     modalBackdrop.innerHTML = `
-      <div class="settings-modal-shell" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="settings-modal-shell gothic-arched-panel" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="arcane-modal-crest">${this.getArcaneArchCrestSvg()}</div>
         <button type="button" class="settings-close-x" id="settings-close-x" aria-label="Fechar e cancelar alterações" title="Fechar">✕</button>
 
         <div class="settings-modal-header settings-modal-header-centered">
-          <div class="settings-geo-crest" aria-hidden="true">
-            <span class="settings-geo-wing"></span>
-            <span class="settings-geo-diamond">◆</span>
-            <span class="settings-geo-wing"></span>
-          </div>
           <h2 class="settings-modal-title" id="settings-modal-title">CONFIGURAÇÕES</h2>
         </div>
 

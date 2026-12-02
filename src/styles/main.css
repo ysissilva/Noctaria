@@ -521,7 +521,7 @@ body, html {
 }
 
 /* ==========================================================================
-   GAME HUD & TOP BAR
+   GAME HUD & TOP BAR — ARCOS OGIVAIS, PRETO PROFUNDO, VIOLETA & PRATA
    ========================================================================== */
 .game-viewport {
   position: absolute;
@@ -534,55 +534,76 @@ body, html {
 }
 
 .game-topbar {
-  height: 60px;
-  background: linear-gradient(180deg, rgba(8, 12, 29, 0.95) 0%, rgba(8, 12, 29, 0.4) 100%);
-  border-bottom: 1px solid rgba(183, 183, 200, 0.15);
+  min-height: 66px;
+  background: linear-gradient(180deg, rgba(5, 7, 15, 0.97) 0%, rgba(10, 14, 30, 0.90) 100%);
+  border-bottom: 1px solid rgba(183, 183, 200, 0.24);
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(118, 80, 184, 0.35);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 8px 26px;
+  gap: 16px;
   z-index: 20;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px);
 }
 
 .topbar-location {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+}
+
+.topbar-arch-emblem {
+  width: 38px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(20, 26, 54, 0.9) 0%, rgba(7, 10, 22, 0.95) 100%);
+  border: 1px solid rgba(183, 183, 200, 0.4);
+  border-radius: 20px 20px 6px 6px;
+  box-shadow: 0 0 16px rgba(118, 80, 184, 0.25), inset 0 0 10px rgba(83, 118, 200, 0.18);
 }
 
 .topbar-title-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
 
 .loc-icon {
   color: var(--color-luminous-purple);
-  font-size: 1.4rem;
-}
-
-.loc-name {
-  font-family: var(--font-title);
-  font-size: 1.15rem;
-  letter-spacing: 0.1em;
-  color: var(--color-lunar-white);
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 1.05rem;
+  text-shadow: 0 0 10px rgba(165, 138, 232, 0.65);
 }
 
 .loc-category-badge {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-aged-silver);
-  background: rgba(165, 138, 232, 0.12);
-  border: 1px solid rgba(165, 138, 232, 0.25);
-  padding: 2px 8px;
-  border-radius: 3px;
-  align-self: flex-start;
+  opacity: 0.82;
+  line-height: 1.1;
+}
+
+.loc-name {
+  font-family: var(--font-title);
+  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+  letter-spacing: 0.11em;
+  background: linear-gradient(135deg, #eef0fa 0%, #c8cbf0 60%, var(--color-luminous-purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Atmospheric Banner / Ambient Bar below Topbar */
@@ -590,14 +611,14 @@ body, html {
   position: relative;
   width: 100%;
   min-height: 44px;
-  background: linear-gradient(180deg, rgba(8, 12, 29, 0.88) 0%, rgba(8, 12, 29, 0.6) 100%);
-  border-bottom: 1px solid rgba(183, 183, 200, 0.12);
+  background: linear-gradient(180deg, rgba(6, 9, 20, 0.90) 0%, rgba(5, 7, 16, 0.72) 100%);
+  border-bottom: 1px solid rgba(183, 183, 200, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 24px;
+  padding: 6px 26px;
   z-index: 15;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   gap: 16px;
 }
 
@@ -609,21 +630,18 @@ body, html {
   min-width: 0;
 }
 
-.ambient-status .status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-luminous-purple);
-  box-shadow: 0 0 8px var(--color-luminous-purple);
+.ambient-status .status-rune {
+  color: var(--color-luminous-purple);
+  font-size: 0.85rem;
+  text-shadow: 0 0 10px rgba(165, 138, 232, 0.65);
   flex-shrink: 0;
 }
 
 .ambient-text {
   font-family: var(--font-text);
   font-style: italic;
-  font-size: 0.95rem;
-  color: var(--color-lunar-white);
-  opacity: 0.9;
+  font-size: 0.92rem;
+  color: rgba(226, 229, 244, 0.88);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -637,63 +655,112 @@ body, html {
 }
 
 .scene-pill-btn {
-  background: rgba(16, 23, 47, 0.75);
-  border: 1px solid rgba(183, 183, 200, 0.25);
+  background: linear-gradient(180deg, rgba(14, 19, 40, 0.85) 0%, rgba(7, 10, 22, 0.92) 100%);
+  border: 1px solid rgba(183, 183, 200, 0.28);
   color: var(--color-aged-silver);
   font-family: var(--font-ui);
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  padding: 5px 12px;
-  border-radius: 20px;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 12px 12px 3px 3px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.25s ease;
+  transition: all 0.22s ease;
 }
 
 .scene-pill-btn:hover {
-  background: rgba(36, 59, 112, 0.85);
+  background: linear-gradient(180deg, rgba(36, 54, 102, 0.85) 0%, rgba(16, 23, 47, 0.95) 100%);
   color: #fff;
   border-color: var(--color-luminous-purple);
-  box-shadow: 0 0 10px rgba(165, 138, 232, 0.35);
+  box-shadow: 0 0 12px rgba(118, 80, 184, 0.35);
+  transform: translateY(-1px);
+}
+
+.scene-pill-accent {
+  border-color: rgba(165, 138, 232, 0.45);
+  color: #d8ccf5;
 }
 
 .topbar-nav {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .nav-btn {
-  background: rgba(16, 23, 47, 0.7);
-  border: 1px solid rgba(183, 183, 200, 0.2);
+  position: relative;
+  background: linear-gradient(180deg, rgba(16, 22, 46, 0.88) 0%, rgba(7, 10, 22, 0.94) 100%);
+  border: 1px solid rgba(183, 183, 200, 0.28);
   color: var(--color-aged-silver);
   font-family: var(--font-ui);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  padding: 8px 14px;
-  border-radius: 4px;
+  font-size: 0.8rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 8px 15px;
+  border-radius: 14px 14px 4px 4px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.25s ease;
+  transition: all 0.24s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nav-btn.nav-btn-primary {
+  background: linear-gradient(180deg, rgba(54, 42, 102, 0.72) 0%, rgba(16, 24, 52, 0.94) 100%);
+  border-color: rgba(165, 138, 232, 0.55);
+  color: #eef0fa;
 }
 
 .nav-btn:hover {
-  background: rgba(36, 59, 112, 0.8);
+  background: linear-gradient(180deg, rgba(44, 56, 108, 0.88) 0%, rgba(16, 22, 46, 0.96) 100%);
   color: #fff;
   border-color: var(--color-luminous-purple);
-  box-shadow: 0 0 12px rgba(165, 138, 232, 0.3);
+  box-shadow: 0 0 16px rgba(118, 80, 184, 0.35), inset 0 1px 0 rgba(226, 212, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.nav-btn .nav-icon {
+  color: var(--color-luminous-purple);
+  font-size: 0.9rem;
 }
 
 .badge-count {
-  background: var(--color-arcane-purple);
+  background: linear-gradient(135deg, rgba(118, 80, 184, 0.85) 0%, rgba(83, 118, 200, 0.85) 100%);
+  border: 1px solid rgba(214, 220, 240, 0.45);
   color: #fff;
-  font-size: 0.75rem;
-  border-radius: 10px;
-  padding: 1px 6px;
-  font-weight: bold;
+  font-size: 0.7rem;
+  padding: 1px 7px;
+  clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0% 50%);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 1080px) {
+  .game-topbar {
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    gap: 10px;
+  }
+  .scene-ambient-bar {
+    flex-wrap: wrap;
+    padding: 6px 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-btn {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+  .ambient-text {
+    font-size: 0.82rem;
+  }
 }
 
 /* ==========================================================================
@@ -1177,25 +1244,24 @@ body, html {
   to { opacity: 0; }
 }
 
-.gothic-modal.gothic-modal-image-frame {
+.gothic-modal.gothic-modal-arched,
+.gothic-arched-panel {
   position: relative;
-  width: min(960px, 94vw);
-  min-height: 360px;
-  max-height: 86vh;
-  background-color: transparent;
-  background-image: url('/assets/images/ui/modal_frame.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-  border: none;
-  outline: none;
-  box-shadow: none;
-  border-radius: 0;
+  width: min(880px, 92vw);
+  max-height: 84vh;
+  background: linear-gradient(180deg, rgba(8, 11, 24, 0.94) 0%, rgba(5, 7, 15, 0.96) 100%);
+  border: 1.5px solid rgba(183, 183, 200, 0.36);
+  outline: 1px solid rgba(118, 80, 184, 0.32);
+  outline-offset: -8px;
+  border-radius: 46px 46px 18px 18px;
+  box-shadow:
+    0 26px 75px rgba(0, 0, 0, 0.94),
+    0 0 42px rgba(83, 118, 200, 0.22),
+    inset 0 0 32px rgba(118, 80, 184, 0.12);
   display: flex;
   flex-direction: column;
   overflow: visible;
-  backdrop-filter: none;
-  filter: drop-shadow(0 24px 60px rgba(0, 0, 0, 0.92));
+  backdrop-filter: blur(18px);
   animation: gothicModalOpen 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -1213,19 +1279,63 @@ body, html {
   to { opacity: 0; transform: scale(0.96) translateY(8px); }
 }
 
-.gothic-modal-image-frame .modal-inner-frame {
+/* Arcane Arch Crest on top of every modal */
+.arcane-modal-crest {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  height: 42px;
+  pointer-events: none;
+  z-index: 6;
+  filter: drop-shadow(0 0 12px rgba(118, 80, 184, 0.55));
+}
+
+.arcane-arch-crest-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.modal-arcane-glyph {
+  position: absolute;
+  color: rgba(183, 183, 200, 0.65);
+  font-size: 0.85rem;
+  pointer-events: none;
+  z-index: 6;
+  text-shadow: 0 0 8px rgba(118, 80, 184, 0.65);
+}
+
+.modal-arcane-glyph.glyph-tl {
+  top: 16px;
+  left: 24px;
+}
+
+.modal-arcane-glyph.glyph-bl {
+  bottom: 10px;
+  left: 16px;
+}
+
+.modal-arcane-glyph.glyph-br {
+  bottom: 10px;
+  right: 16px;
+}
+
+.gothic-modal-arched .modal-inner-frame {
   display: flex;
   flex-direction: column;
-  max-height: 86vh;
+  max-height: 84vh;
   overflow: hidden;
-  padding: 68px 66px 46px 66px;
+  border-radius: 44px 44px 16px 16px;
+  padding: 26px 28px 22px;
   box-sizing: border-box;
 }
 
-.gothic-modal-image-frame .modal-header {
-  padding: 8px 40px 12px 40px;
+.gothic-modal-arched .modal-header {
+  padding: 6px 40px 14px;
   background: transparent;
-  border-bottom: 1px solid rgba(194, 194, 212, 0.2);
+  border-bottom: 1px solid rgba(183, 183, 200, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1236,42 +1346,49 @@ body, html {
 .modal-title {
   font-family: var(--font-title);
   font-size: clamp(1.05rem, 1.9vw, 1.35rem);
-  letter-spacing: 0.14em;
-  color: #e2d4ff;
-  text-shadow: 0 2px 12px rgba(165, 138, 232, 0.45);
+  letter-spacing: 0.16em;
+  background: linear-gradient(135deg, var(--color-luminous-purple) 0%, #e0daf8 45%, var(--color-magic-blue) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   font-weight: 700;
 }
 
-/* Hit-target aligned directly over the ornate X circle in the top-right corner of the frame */
-.gothic-modal-image-frame .modal-close-btn {
+.gothic-modal-arched .modal-close-btn {
   position: absolute;
-  top: 10.5%;
-  right: 4.1%;
-  width: 42px;
-  height: 42px;
+  top: 14px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: transparent;
-  border: 1px solid transparent;
-  box-shadow: none;
-  color: transparent;
-  font-size: 0;
+  background: linear-gradient(180deg, rgba(20, 26, 54, 0.9) 0%, rgba(7, 10, 22, 0.96) 100%);
+  border: 1px solid rgba(183, 183, 200, 0.38);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8), 0 0 12px rgba(118, 80, 184, 0.3);
+  color: var(--color-aged-silver);
+  font-size: 0.95rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
   cursor: pointer;
-  z-index: 10;
-  transition: all 0.22s ease;
+  z-index: 50;
+  transition: all 0.2s ease;
 }
 
-.gothic-modal-image-frame .modal-close-btn:hover {
-  background: rgba(165, 138, 232, 0.18);
-  border-color: rgba(216, 180, 254, 0.65);
-  box-shadow: 0 0 18px rgba(165, 138, 232, 0.75);
-  transform: scale(1.08);
+.gothic-modal-arched .modal-close-btn:hover {
+  color: #fff;
+  border-color: var(--color-luminous-purple);
+  background: linear-gradient(180deg, rgba(44, 56, 108, 0.92) 0%, rgba(16, 22, 46, 0.96) 100%);
+  box-shadow: 0 0 18px rgba(118, 80, 184, 0.55);
+  transform: scale(1.06);
 }
 
-.gothic-modal-image-frame .modal-body {
-  padding: 18px 16px 12px;
+.gothic-modal-arched .modal-close-btn:active {
+  transform: scale(0.95);
+}
+
+.gothic-modal-arched .modal-body {
+  padding: 20px 10px 8px;
   overflow-y: auto;
   flex: 1;
 }
@@ -1314,26 +1431,27 @@ body, html {
 
 @media (max-width: 640px) {
   .modal-backdrop {
-    padding: 24px 8px 16px;
+    padding: 36px 8px 16px;
   }
-  .gothic-modal.gothic-modal-image-frame {
+  .gothic-modal.gothic-modal-arched {
     width: 96vw;
     min-height: 280px;
+    border-radius: 30px 30px 14px 14px;
   }
-  .gothic-modal-image-frame .modal-inner-frame {
-    padding: 46px 28px 32px 28px;
+  .gothic-modal-arched .modal-inner-frame {
+    padding: 32px 18px 22px;
   }
-  .gothic-modal-image-frame .modal-header {
-    padding: 6px 28px 10px 28px;
+  .gothic-modal-arched .modal-header {
+    padding: 8px 36px 12px;
   }
-  .gothic-modal-image-frame .modal-close-btn {
+  .gothic-modal-arched .modal-close-btn {
     width: 30px;
     height: 30px;
-    top: 9.5%;
-    right: 3.8%;
+    top: 14px;
+    right: 16px;
   }
-  .gothic-modal-image-frame .modal-body {
-    padding: 12px 8px 8px;
+  .gothic-modal-arched .modal-body {
+    padding: 12px 6px 8px;
   }
 }
 
@@ -2634,23 +2752,24 @@ body, html {
 }
 
 /* ==========================================================================
-   MINIMALIST GEOMETRIC SETTINGS MODAL (NOCTÁRIA INITIAL SCREEN PALETTE)
+   ARCHED GOTHIC SETTINGS & DIALOG PANELS (UNIFIED NOCTÁRIA PALETTE)
    ========================================================================== */
 .settings-modal-shell {
   position: relative;
   width: min(640px, 92vw);
-  max-height: 90vh;
-  overflow-y: auto;
-  background: linear-gradient(180deg, rgba(9, 13, 28, 0.90) 0%, rgba(6, 9, 20, 0.94) 100%);
+  overflow: visible;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(118, 80, 184, 0.14) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(10, 14, 30, 0.94) 0%, rgba(5, 7, 17, 0.97) 100%);
   border: 1px solid rgba(183, 183, 200, 0.34);
-  outline: 1px solid rgba(83, 118, 200, 0.28);
+  outline: 1px solid rgba(118, 80, 184, 0.24);
   outline-offset: -8px;
-  border-radius: 4px;
-  padding: 28px 42px 28px;
+  border-radius: 38px 38px 16px 16px;
+  padding: 36px 40px 28px;
   box-shadow:
     0 24px 68px rgba(0, 0, 0, 0.92),
-    0 0 32px rgba(83, 118, 200, 0.18),
-    inset 0 0 24px rgba(118, 80, 184, 0.08);
+    0 0 36px rgba(118, 80, 184, 0.18),
+    inset 0 0 28px rgba(83, 118, 200, 0.08);
   backdrop-filter: blur(18px);
   animation: gothicModalOpen 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -2665,13 +2784,13 @@ body, html {
 
 .settings-close-x {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 30px;
-  height: 30px;
-  border-radius: 3px;
-  background: rgba(16, 23, 47, 0.72);
-  border: 1px solid rgba(183, 183, 200, 0.3);
+  top: 16px;
+  right: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(16, 23, 47, 0.78);
+  border: 1px solid rgba(183, 183, 200, 0.34);
   color: var(--color-aged-silver);
   font-size: 0.9rem;
   font-weight: 500;
