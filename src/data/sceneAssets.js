@@ -676,7 +676,7 @@ export function generateCastleCorridorSvg() {
 // Real Photographic Backgrounds & Atmospheres for Noctária
 export const SCENE_IMAGES = {
   courtyard: '/assets/images/scenes/courtyard.jpg',
-  ashes_hall: '/assets/images/scenes/ashes_hall.jpg',
+  ashes_hall: '/assets/images/scenes/ashes_hall.jpg?v=2',
   library: '/assets/images/scenes/library.jpg?v=2',
   alchemy_lab: '/assets/images/scenes/alchemy_lab.jpg',
   dormitory: '/assets/images/scenes/dormitory.jpg',
