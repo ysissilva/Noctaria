@@ -368,9 +368,55 @@ class NoctariaGame {
     this.openQuestCompletionModal(title, summary, nextChapter);
   }
 
+  // --- FULLSCREEN (PC E MOBILE) ---
+  isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  toggleFullscreen() {
+    const docEl = document.documentElement;
+    if (this.isFullscreenActive()) {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFn) exitFn.call(document).catch?.(() => {});
+      if (this.state?.settings) {
+        this.state.settings.screenMode = 'windowed';
+        this.saveGame();
+      }
+    } else {
+      const reqFn = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (reqFn) {
+        Promise.resolve(reqFn.call(docEl)).catch(() => {
+          this.showNotification('Seu navegador bloqueou a tela cheia automática. Use o menu do navegador para adicionar à tela inicial.', 'info');
+        });
+      }
+      if (this.state?.settings) {
+        this.state.settings.screenMode = 'fullscreen';
+        this.saveGame();
+      }
+    }
+    setTimeout(() => this.updateFullscreenButtons(), 120);
+  }
+
+  updateFullscreenButtons() {
+    const active = this.isFullscreenActive();
+    const label = active ? 'Sair Tela Cheia' : 'Tela Cheia';
+    document.querySelectorAll('.fs-label').forEach((el) => {
+      el.textContent = label;
+    });
+    const corridorBtn = document.getElementById('corridor-fullscreen-btn');
+    if (corridorBtn) {
+      corridorBtn.innerHTML = `<span>⛶ ${active ? 'SAIR' : 'TELA CHEIA'}</span>`;
+    }
+  }
+
   // --- INIT APPLICATION ---
   start() {
     this.applyResolutionSetting(this.state.settings?.resolution || 'auto');
+    if (!this._fullscreenBound) {
+      this._fullscreenBound = true;
+      document.addEventListener('fullscreenchange', () => this.updateFullscreenButtons());
+      document.addEventListener('webkitfullscreenchange', () => this.updateFullscreenButtons());
+    }
     this.renderMainMenu();
   }
 
@@ -383,6 +429,10 @@ class NoctariaGame {
     this.root.innerHTML = `
       <div class="menu-screen" id="menu-screen" style="background-image: url('/assets/images/menu_bg.jpg');">
         <div class="menu-overlay"></div>
+        <button type="button" class="menu-fullscreen-btn" id="btn-menu-fullscreen" title="Alternar Tela Cheia">
+          <span aria-hidden="true">⛶</span>
+          <span class="fs-label">${this.isFullscreenActive() ? 'Sair Tela Cheia' : 'Tela Cheia'}</span>
+        </button>
 
         <header class="menu-header">
           <h1 class="game-title">NOCTÁRIA</h1>
@@ -445,6 +495,8 @@ class NoctariaGame {
     document.getElementById('btn-characters').onclick = () => this.openCharactersModal();
     document.getElementById('btn-settings').onclick = () => this.openSettingsModal();
     document.getElementById('btn-credits').onclick = () => this.openCreditsModal();
+    const menuFsBtn = document.getElementById('btn-menu-fullscreen');
+    if (menuFsBtn) menuFsBtn.onclick = () => this.toggleFullscreen();
   }
 
   // --- MODO 3D ALTERNÁVEL (CORREDOR 3D & RETORNO PARA 2D) ---
@@ -494,6 +546,9 @@ class NoctariaGame {
           <div class="corridor-hud-desc">${hudDesc}</div>
         </div>
         <div class="corridor-mini-menu-wrapper" id="corridor-mini-menu-wrapper" style="display:flex; gap:10px; align-items:flex-start;">
+          <button class="corridor-menu-toggle-btn" id="corridor-fullscreen-btn" title="Alternar Tela Cheia">
+            <span>⛶ ${this.isFullscreenActive() ? 'SAIR' : 'TELA CHEIA'}</span>
+          </button>
           <button class="corridor-menu-toggle-btn" id="corridor-back-2d-btn" title="Alternar de volta para o Modo 2D Clicável" style="border-color: rgba(78,240,196,0.55); color: #4ef0c4;">
             <span>⮌ MODO 2D</span>
           </button>
@@ -630,6 +685,142 @@ class NoctariaGame {
       onInspectPortrait: () => this.examineErasedPortrait(),
       onInspectLedger: () => this.examineAlteredLedger()
     });
+
+    this.bindMobile3DControls();
+  }
+
+  bindMobile3DControls() {
+    const scene3d = this.activeCorridor3D;
+    if (!scene3d) return;
+
+    const joystickZone = document.getElementById('mobile-joystick-zone');
+    const joystickStick = document.getElementById('mobile-joystick-stick');
+    const maxRadius = 36;
+    let activeTouchId = null;
+    let activePointerId = null;
+
+    const resetStick = () => {
+      activeTouchId = null;
+      activePointerId = null;
+      if (joystickStick) joystickStick.style.transform = 'translate(0px, 0px)';
+      if (this.activeCorridor3D?.touchJoystick) {
+        this.activeCorridor3D.touchJoystick.x = 0;
+        this.activeCorridor3D.touchJoystick.y = 0;
+      }
+    };
+
+    const updateStick = (clientX, clientY) => {
+      if (!joystickZone || !this.activeCorridor3D?.touchJoystick) return;
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      if (joystickStick) {
+        joystickStick.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+      this.activeCorridor3D.touchJoystick.x = dx / maxRadius;
+      this.activeCorridor3D.touchJoystick.y = dy / maxRadius;
+    };
+
+    if (joystickZone) {
+      joystickZone.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeTouchId !== null) return;
+        const t = e.changedTouches[0];
+        if (!t) return;
+        activeTouchId = t.identifier;
+        updateStick(t.clientX, t.clientY);
+      }, { passive: false });
+
+      joystickZone.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === activeTouchId) {
+            updateStick(t.clientX, t.clientY);
+            break;
+          }
+        }
+      }, { passive: false });
+
+      joystickZone.addEventListener('touchend', (e) => {
+        e.stopPropagation();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === activeTouchId) {
+            resetStick();
+            break;
+          }
+        }
+      });
+
+      joystickZone.addEventListener('touchcancel', resetStick);
+
+      // Mouse / Pointer fallback for desktop responsive testing
+      joystickZone.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        e.preventDefault();
+        e.stopPropagation();
+        activePointerId = e.pointerId;
+        joystickZone.setPointerCapture?.(e.pointerId);
+        updateStick(e.clientX, e.clientY);
+      });
+      joystickZone.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || e.pointerId !== activePointerId) return;
+        updateStick(e.clientX, e.clientY);
+      });
+      joystickZone.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch' || e.pointerId !== activePointerId) return;
+        resetStick();
+      });
+      joystickZone.addEventListener('pointercancel', resetStick);
+    }
+
+    const bindTap = (el, fn) => {
+      if (!el) return;
+      el.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      el.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fn();
+      };
+    };
+
+    bindTap(document.getElementById('mobile-btn-view'), () => {
+      this.activeCorridor3D?.togglePerspective();
+    });
+
+    const runBtn = document.getElementById('mobile-btn-run');
+    bindTap(runBtn, () => {
+      if (!this.activeCorridor3D?.touchJoystick) return;
+      const next = !this.activeCorridor3D.touchJoystick.run;
+      this.activeCorridor3D.touchJoystick.run = next;
+      runBtn?.classList.toggle('active', next);
+    });
+
+    bindTap(document.getElementById('mobile-btn-jump'), () => {
+      this.activeCorridor3D?.triggerJump();
+    });
+
+    bindTap(document.getElementById('mobile-btn-interact'), () => {
+      this.activeCorridor3D?.interactWithNearbyObject();
+    });
+
+    bindTap(document.getElementById('btn-enter-gate'), () => {
+      this.activeCorridor3D?.interactWithNearbyObject();
+    });
+
+    const corridorFsBtn = document.getElementById('corridor-fullscreen-btn');
+    if (corridorFsBtn) {
+      corridorFsBtn.onclick = () => this.toggleFullscreen();
+    }
   }
 
   // --- CENA JOGÁVEL E VIEWPORT ---
@@ -681,6 +872,10 @@ class NoctariaGame {
             <button class="nav-btn" id="hud-characters-btn" title="Relações e Arquivos de Personagens">
               <span class="nav-icon">❖</span>
               <span class="nav-label">Personagens</span>
+            </button>
+            <button class="nav-btn nav-btn-subtle" id="hud-fullscreen-btn" title="Alternar Tela Cheia">
+              <span class="nav-icon">⛶</span>
+              <span class="nav-label fs-label">${this.isFullscreenActive() ? 'Sair Tela Cheia' : 'Tela Cheia'}</span>
             </button>
             <button class="nav-btn nav-btn-subtle" id="hud-menu-btn" title="Menu Principal">
               <span class="nav-icon">⚙</span>
@@ -754,6 +949,8 @@ class NoctariaGame {
     document.getElementById('hud-inventory-btn').onclick = () => this.openInventoryModal();
     document.getElementById('hud-characters-btn').onclick = () => this.openCharactersModal();
     document.getElementById('hud-menu-btn').onclick = () => this.renderMainMenu();
+    const hudFsBtn = document.getElementById('hud-fullscreen-btn');
+    if (hudFsBtn) hudFsBtn.onclick = () => this.toggleFullscreen();
 
     // Scene ambient buttons
     const btnBack = document.getElementById('btn-scene-back');
@@ -3564,10 +3761,38 @@ class NoctariaGame {
       </div>
     `;
     this.openModal(title, html);
-    document.getElementById('inspect-back-btn').onclick = () => {
-      this.closeModal();
+
+    let closedHandled = false;
+    const finishInspect = () => {
+      if (closedHandled) return;
+      closedHandled = true;
       if (typeof onClose === 'function') onClose();
     };
+
+    const backBtn = document.getElementById('inspect-back-btn');
+    if (backBtn) {
+      backBtn.onclick = () => {
+        this.closeModal();
+        finishInspect();
+      };
+    }
+
+    const modalEl = document.getElementById('active-modal');
+    const closeX = modalEl?.querySelector('#modal-close-x');
+    if (closeX) {
+      closeX.onclick = () => {
+        this.closeModal();
+        finishInspect();
+      };
+    }
+    if (modalEl) {
+      modalEl.onclick = (e) => {
+        if (e.target === modalEl) {
+          this.closeModal();
+          finishInspect();
+        }
+      };
+    }
   }
 
   openQuestCompletionModal(questName, summary, nextChapterId = null) {

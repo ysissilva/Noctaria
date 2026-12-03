@@ -3944,7 +3944,7 @@ body.cursor-talk #custom-cursor .cursor-inspect-icon {
 }
 
 /* Ativar controles touch em dispositivos de toque ou telas mobile/tablet */
-@media (pointer: coarse), (max-width: 1024px) and (max-height: 600px) {
+@media (pointer: coarse), (max-width: 1024px) {
   body {
     cursor: auto;
   }
@@ -3954,6 +3954,35 @@ body.cursor-talk #custom-cursor .cursor-inspect-icon {
   .mobile-touch-controls {
     display: block;
   }
+}
+
+.menu-fullscreen-btn {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(12, 17, 36, 0.82);
+  border: 1px solid rgba(183, 183, 200, 0.32);
+  color: var(--color-lunar-white);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.menu-fullscreen-btn:hover {
+  border-color: var(--color-luminous-purple);
+  background: rgba(36, 59, 112, 0.9);
+  transform: translateY(-1px);
 }
 
 /* Ajustes de layout para Mobile Horizontal (Landscape com altura reduzida) */
@@ -4069,12 +4098,13 @@ body.cursor-talk #custom-cursor .cursor-inspect-icon {
     font-size: 0.82rem;
   }
 
-  /* Caixa de Diálogo compacta para não cobrir a cena */
-  .dialogue-overlay {
+  /* Caixa de Diálogo compacta e rolável para não cortar botões no mobile */
+  .dialogue-overlay,
+  .dialogue-overlay.vn-dialogue-frame {
     flex-direction: row;
     bottom: 8px;
     width: 95vw;
-    max-height: 46dvh;
+    max-height: 76dvh;
   }
   .dialogue-portrait-col {
     width: 110px;
@@ -4092,8 +4122,10 @@ body.cursor-talk #custom-cursor .cursor-inspect-icon {
     margin-top: 2px;
   }
   .dialogue-content-col {
+    min-height: auto;
     padding: 10px 14px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .speaker-name {
     font-size: 0.95rem;

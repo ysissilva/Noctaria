@@ -1,0 +1,9 @@
+{
+  "name": "NOCTÁRIA — A Academia das Mil Portas",
+  "short_name": "NOCTÁRIA",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050711",
+  "theme_color": "#050711"
+}
