@@ -18,6 +18,7 @@
 
 .dialogue-cinematic-scrim.scrim-fade-out {
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.25s ease-out;
 }
 
@@ -4028,42 +4029,137 @@ body.cursor-talk #custom-cursor .cursor-inspect-icon {
     font-size: 0.8rem;
   }
 
-  /* HUD Superior mais enxuto */
+  /* HUD Superior compacto para celular (deixa espaço livre mesmo com barra do Chrome) */
   .game-topbar {
-    height: 44px;
-    padding: 0 14px;
+    min-height: 38px;
+    height: auto;
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .topbar-arch-emblem {
+    width: 24px;
+    height: 24px;
+  }
+  .loc-category-badge {
+    display: none;
   }
   .loc-name {
-    font-size: 0.9rem;
+    font-size: 0.78rem;
+  }
+  .topbar-nav {
+    gap: 4px;
   }
   .nav-btn {
-    padding: 5px 10px;
-    font-size: 0.72rem;
+    padding: 4px 7px;
+    font-size: 0.65rem;
+    gap: 4px;
+    border-radius: 10px 10px 3px 3px;
+  }
+  .nav-btn .badge-count {
+    font-size: 0.58rem;
+    padding: 1px 4px;
+  }
+  .scene-ambient-bar {
+    min-height: 30px;
+    padding: 3px 10px;
+    gap: 6px;
+  }
+  .ambient-status {
+    display: none;
+  }
+  .scene-actions-pills {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 5px;
+  }
+  .scene-pill-btn {
+    padding: 3px 8px;
+    font-size: 0.64rem;
+  }
+  .scene-corner-dock {
+    left: 8px;
+    bottom: 44px;
+    width: min(195px, 44vw);
+  }
+  .scene-corner-dock-header {
+    padding: 4px 8px;
+  }
+  .dock-title {
+    font-size: 0.58rem;
+  }
+  .scene-corner-dock-list {
+    max-height: 120px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .corner-action-btn {
+    padding: 4px 7px;
+    gap: 6px;
+  }
+  .corner-btn-glyph {
+    width: 18px;
+    height: 18px;
+    font-size: 0.68rem;
+  }
+  .corner-btn-cat {
+    font-size: 0.52rem;
+  }
+  .corner-btn-label {
+    font-size: 0.65rem;
   }
 
   /* Corredor 3D em Mobile Horizontal */
   .corridor-hud {
-    top: 10px;
-    left: 14px;
-    padding: 8px 12px;
-    max-width: 55vw;
+    top: 8px;
+    left: 10px;
+    padding: 5px 9px;
+    max-width: 44vw;
   }
   .corridor-hud-title {
-    font-size: 0.82rem;
-    margin-bottom: 2px;
+    font-size: 0.72rem;
+    margin-bottom: 0;
   }
   .corridor-hud-desc {
-    font-size: 0.7rem;
+    display: none;
   }
 
   .corridor-mini-menu-wrapper {
-    top: 10px;
-    right: 14px;
+    top: 8px;
+    right: 10px;
+    gap: 6px !important;
   }
   .corridor-menu-toggle-btn {
-    padding: 6px 12px;
-    font-size: 0.75rem;
+    padding: 4px 8px;
+    font-size: 0.66rem;
+  }
+  .corridor-menu-toggle-btn .corridor-key {
+    display: none;
+  }
+  .mobile-joystick-zone {
+    bottom: 12px;
+    left: 14px;
+    width: 96px;
+    height: 96px;
+  }
+  .mobile-joystick-base {
+    width: 82px;
+    height: 82px;
+  }
+  .mobile-joystick-stick {
+    width: 34px;
+    height: 34px;
+  }
+  .mobile-action-buttons {
+    bottom: 12px;
+    right: 14px;
+    gap: 6px;
+  }
+  .mobile-action-btn {
+    min-width: 54px;
+    height: 36px;
+    padding: 0 9px;
+    font-size: 0.65rem;
   }
   .corridor-mini-menu-panel {
     width: min(310px, 85vw);

@@ -120,6 +120,7 @@ export class Corridor3DScene {
 
     this.isDisposed = false;
     this.animationId = null;
+    this.colliders = [];
 
     this.init();
   }
@@ -710,12 +711,14 @@ export class Corridor3DScene {
       pLeft.castShadow = true;
       pLeft.receiveShadow = true;
       this.scene.add(pLeft);
+      this.addCollider(-corridorWidth / 2 + 0.42, z, 0.45, 0.45);
 
       const pRight = new THREE.Mesh(pillarGeo, pillarMat);
       pRight.position.set(corridorWidth / 2 - 0.42, corridorHeight / 2, z);
       pRight.castShadow = true;
       pRight.receiveShadow = true;
       this.scene.add(pRight);
+      this.addCollider(corridorWidth / 2 - 0.42, z, 0.45, 0.45);
     }
 
     // 7b. ESTANTES GRANDES DE MADEIRA COM LIVROS REAIS E LUSTRES CANDELABROS
@@ -1173,12 +1176,14 @@ export class Corridor3DScene {
     const rightSections = [20, 14, 8, 2, -7, -13, -19, -25];
     rightSections.forEach(z => {
       createBookcase(3.84, z, -Math.PI / 2, 5.2, 6.2);
+      this.addCollider(3.84, z, 0.42, 2.6);
     });
 
     // Estantes ao longo da parede esquerda (x = -3.84, viradas para +X, respeitando o vão da escada entre -2.9 e -5.1)
     const leftSections = [20, 14, 8, 2, -8, -14, -20, -25];
     leftSections.forEach(z => {
       createBookcase(-3.84, z, Math.PI / 2, 5.2, 6.2);
+      this.addCollider(-3.84, z, 0.42, 2.6);
     });
 
     // Iluminação do corredor enriquecida: 4 Grandes Lustres Candelabros no centro do teto
@@ -1930,6 +1935,7 @@ export class Corridor3DScene {
       const pm = new THREE.Mesh(bPillarGeo, pillarMat);
       pm.position.set(p.x, floorY + roomHeight / 2, p.z);
       this.scene.add(pm);
+      this.addCollider(p.x, p.z, 0.45, 0.45);
 
       const pLight = new THREE.PointLight(0xffbe4e, 3.8, 12, 1.4);
       pLight.position.set(p.x, floorY + 3.2, p.z > 0 ? p.z - 0.5 : p.z + 0.5);
@@ -3478,7 +3484,7 @@ export class Corridor3DScene {
         this.keys.shift = true;
       }
       if (key === 'e') {
-        this.interactWithCurrentDoor();
+        this.interactWithNearbyObject();
       }
       if (key === 'v') {
         // Alternar entre Primeira e Terceira pessoa
@@ -3613,6 +3619,7 @@ export class Corridor3DScene {
 
     // Suporte a toque (Touch) no canvas para girar a câmera em dispositivos móveis
     this.onTouchStart = (e) => {
+      if (e.target && e.target !== canvas) return;
       if (this.cameraTouchId !== null) return;
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
@@ -3659,6 +3666,46 @@ export class Corridor3DScene {
     window.addEventListener('touchmove', this.onTouchMove, { passive: true });
     window.addEventListener('touchend', this.onTouchEnd, { passive: true });
     window.addEventListener('touchcancel', this.onTouchEnd, { passive: true });
+  }
+
+  addCollider(cx, cz, halfW, halfD) {
+    if (!this.colliders) this.colliders = [];
+    this.colliders.push({
+      minX: cx - halfW,
+      maxX: cx + halfW,
+      minZ: cz - halfD,
+      maxZ: cz + halfD
+    });
+  }
+
+  resolveCollisions(pos, radius = 0.45) {
+    if (!this.colliders || this.colliders.length === 0) return;
+    for (let i = 0; i < this.colliders.length; i++) {
+      const box = this.colliders[i];
+      const closestX = Math.max(box.minX, Math.min(pos.x, box.maxX));
+      const closestZ = Math.max(box.minZ, Math.min(pos.z, box.maxZ));
+      const dx = pos.x - closestX;
+      const dz = pos.z - closestZ;
+      const distSq = dx * dx + dz * dz;
+      if (distSq < radius * radius) {
+        if (distSq > 0.00001) {
+          const dist = Math.sqrt(distSq);
+          const overlap = radius - dist;
+          pos.x += (dx / dist) * overlap;
+          pos.z += (dz / dist) * overlap;
+        } else {
+          const dLeft = Math.abs(pos.x - box.minX);
+          const dRight = Math.abs(box.maxX - pos.x);
+          const dTop = Math.abs(pos.z - box.minZ);
+          const dBottom = Math.abs(box.maxZ - pos.z);
+          const minD = Math.min(dLeft, dRight, dTop, dBottom);
+          if (minD === dLeft) pos.x = box.minX - radius;
+          else if (minD === dRight) pos.x = box.maxX + radius;
+          else if (minD === dTop) pos.z = box.minZ - radius;
+          else pos.z = box.maxZ + radius;
+        }
+      }
+    }
   }
 
   // Alterna manualmente o modo de perspectiva com a tecla V
@@ -3812,24 +3859,24 @@ export class Corridor3DScene {
         // No corredor principal
         const isDoorOpen = this.isBasementDoorOpen || this.doors.some(d => d.id === 'door_basement' && d.isOpen);
         // Permitir que o jogador se aproxime do batente e passe livremente quando a porta estiver aberta
-        const minX = (isDoorOpen && curZ >= -5.6 && curZ <= -2.4) ? -11.0 : -3.6;
-        const maxX = 3.6;
-        const minZ = -33.5;
-        const maxZ = 24.5;
+        const minX = (isDoorOpen && curZ >= -5.2 && curZ <= -2.8) ? -11.0 : -3.35;
+        const maxX = 3.35;
+        const minZ = -33.2;
+        const maxZ = 24.2;
         this.player.position.x = Math.max(minX, Math.min(maxX, this.player.position.x));
         this.player.position.z = Math.max(minZ, Math.min(maxZ, this.player.position.z));
       } else if (curX > -10.5) {
         // Descendo ou subindo a escadaria de pedra
-        this.player.position.z = Math.max(-5.2, Math.min(-2.8, this.player.position.z));
-        this.player.position.x = Math.max(-27.0, Math.min(3.6, this.player.position.x));
+        this.player.position.z = Math.max(-5.1, Math.min(-2.9, this.player.position.z));
+        this.player.position.x = Math.max(-27.0, Math.min(3.35, this.player.position.x));
       } else {
         // Dentro da Sala da Diretoria no Porão
-        const isVao = (curZ >= -5.2 && curZ <= -2.8);
-        const maxX = isVao ? -3.8 : -10.8;
+        const isVao = (curZ >= -5.1 && curZ <= -2.9);
+        const maxX = isVao ? -3.8 : -10.95;
         const isLibGateOpen = Boolean(this.libraryGateProps && this.libraryGateProps.isUnlocked && isVao);
-        const minX = isLibGateOpen ? -34.0 : -27.2;
+        const minX = isLibGateOpen ? -34.0 : -27.0;
         this.player.position.x = Math.max(minX, Math.min(maxX, this.player.position.x));
-        this.player.position.z = Math.max(-13.2, Math.min(5.2, this.player.position.z));
+        this.player.position.z = Math.max(-12.9, Math.min(4.9, this.player.position.z));
 
         if (isLibGateOpen && this.player.position.x <= -28.2 && !this.hasTriggeredLibraryEntry) {
           this.hasTriggeredLibraryEntry = true;
@@ -3850,6 +3897,9 @@ export class Corridor3DScene {
           else this.player.position.z = -6.1;
         }
       }
+
+      // Resolução de colisões físicas com pilastras, estantes e objetos
+      this.resolveCollisions(this.player.position, 0.45);
 
       // Rotação suave do personagem para encarar o sentido de movimento
       const targetAngle = Math.atan2(moveX, moveZ);

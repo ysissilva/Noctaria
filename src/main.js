@@ -648,7 +648,8 @@ class NoctariaGame {
     };
 
     const container = document.getElementById('corridor-3d-canvas-container');
-    this.activeCorridor3D = new Corridor3DScene(container, {
+    try {
+      this.activeCorridor3D = new Corridor3DScene(container, {
       startInBasement: isBasement,
       savedTransform: (this.state.corridor3d && this.state.corridor3d.transform) || null,
       onSaveTransform: (transform) => {
@@ -685,6 +686,12 @@ class NoctariaGame {
       onInspectPortrait: () => this.examineErasedPortrait(),
       onInspectLedger: () => this.examineAlteredLedger()
     });
+    } catch (err) {
+      console.error('Erro ao iniciar modo 3D:', err);
+      this.showNotification('Não foi possível iniciar o modo 3D neste dispositivo.', 'info');
+      this.renderGameWorld();
+      return;
+    }
 
     this.bindMobile3DControls();
   }
@@ -825,6 +832,8 @@ class NoctariaGame {
 
   // --- CENA JOGÁVEL E VIEWPORT ---
   renderGameWorld() {
+    document.getElementById('dialogue-overlay')?.remove();
+    document.getElementById('dialogue-scrim')?.remove();
     if (this.activeCorridor3D) {
       this.activeCorridor3D.dispose();
       this.activeCorridor3D = null;
